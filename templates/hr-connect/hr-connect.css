@@ -1,9 +1,107 @@
 /*
- * HR Connect template styles.
+ * HR Connect template styles (matches the SAP VEP "hr-connect-template").
  * Loaded automatically on pages with "template: hr-connect" in their metadata
- * (the body gets the class "hr-connect-template").
- * Keep this for layout that is specific to HR Connect pages; block styles stay in the blocks.
+ * (the body gets the class "hr-connect-template"), so blocks stay unchanged elsewhere.
  *
  * Jump links: the site's global scroll-padding-top already keeps sections clear of the
  * fixed header, so no scroll-margin is set here.
  */
+
+/* stylelint-disable custom-property-pattern -- UDEX token names */
+
+/* Buttons: UDEX blue, rounded (hero, intro, header Register now) */
+.hr-connect-template a.btn.btn-primary {
+  padding: 12px 14px;
+  border: 1px solid var(--udexColorBlue8, #0057d2);
+  border-radius: 8px;
+  background-color: var(--udexColorBlue8, #0057d2);
+  color: #fff;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.hr-connect-template a.btn.btn-primary:hover {
+  border-color: var(--udexColorBlue9, #0040b0);
+  background-color: var(--udexColorBlue9, #0040b0);
+}
+
+/* Intro (default content after the hero) */
+.hr-connect-template main > .section:has(.hero) + .section {
+  padding-top: var(--spacing-48);
+}
+
+/* Mobile first: 28px headings on phones, 44px from 640px (see the media query at the end) */
+.hr-connect-template main .default-content h1 {
+  margin: 0 0 var(--spacing-24);
+  font-size: var(--udexTypographyHeadingMediumSFontSize, 28px);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.hr-connect-template main .default-content p {
+  line-height: 1.5;
+}
+
+.hr-connect-template main .default-content ul {
+  padding-inline-start: 40px;
+}
+
+.hr-connect-template main .default-content li {
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Hero: navy band (282px on phones, 330px from 640px); the authored hero image covers it */
+.hr-connect-template .hero {
+  --min-height: 282px;
+}
+
+.hr-connect-template .hero .hero-background {
+  background-color: var(--udexColorBlue11, #00144a);
+}
+
+.hr-connect-template .hero .hero-foreground h1 {
+  margin: 0 0 var(--spacing-20);
+  font-size: var(--udexTypographyHeadingMediumSFontSize, 28px);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.hr-connect-template .hero .hero-foreground p {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+.hr-connect-template .hero .hero-foreground p:has(a.btn) {
+  margin-top: var(--spacing-20);
+}
+
+/* Grey dividers above Featured Speakers and Sponsors (section ids from section-metadata) */
+.hr-connect-template main > .section:is(#speakers, #sponsors)::before {
+  content: '';
+  display: block;
+  max-width: var(--grid-container-width);
+  margin: var(--spacing-48) auto calc(var(--spacing-56) + var(--spacing-24));
+  border-top: 1px solid var(--sapTile_SeparatorColor, #d5dadd);
+}
+
+/* Tablet and desktop */
+@media (width >= 640px) {
+  .hr-connect-template .hero {
+    --min-height: 330px;
+  }
+
+  .hr-connect-template main .default-content h1 {
+    font-size: var(--udexTypographyHeadingMediumXXLFontSize, 44px);
+  }
+
+  .hr-connect-template .hero .hero-foreground h1 {
+    font-size: var(--udexTypographyHeadingMediumXXLFontSize, 44px);
+  }
+
+  .hr-connect-template .hero .hero-foreground p {
+    font-size: var(--font-size-h4);
+  }
+}
