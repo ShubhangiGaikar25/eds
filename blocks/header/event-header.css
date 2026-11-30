@@ -91,7 +91,6 @@ header .event-masthead .event-masthead-cta {
 @media (width < 1280px) {
   header .event-masthead {
     --masthead-padding: 72px;
-    --cta-width: 123px;
   }
 
   header .event-masthead .event-masthead-cta {
@@ -107,11 +106,6 @@ header .event-masthead .event-masthead-cta {
   header .event-masthead.is-menu-open .event-masthead-cta {
     display: none;
   }
-
-  /* Keep long event names clear of the button (they wrap and shorten instead) */
-  header .event-masthead udex-masthead-shell {
-    --udex-masthead-shell-site-label-max-width-mobile: calc(100vw - 2 * var(--masthead-padding) - 64px - 32px - var(--spacing-lg) - var(--cta-width) - 24px);
-  }
 }
 
 @media (width < 980px) {
@@ -123,11 +117,20 @@ header .event-masthead .event-masthead-cta {
 @media (width < 640px) {
   header .event-masthead {
     --masthead-padding: 24px;
-    --cta-width: 107px;
   }
 
   header .event-masthead .event-masthead-cta {
     padding: 6px 10px;
     font-size: var(--font-size-xs, 14px);
+  }
+}
+
+@media (width >= 900px) {
+  header .event-header-nav {
+    display: block;
+  }
+
+  header .event-header-actions {
+    margin-inline-start: 0;
   }
 }

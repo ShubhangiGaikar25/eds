@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Topic** | 004 · Templates & Design Governance and UDEX Integration |
-| **Status** | Draft v1, for team review |
+| **Status** | Draft v1, for team review (v2: UDEX smoke-test results and the masthead header added)|
 | **Date** | 2026-11-27 |
 | **Builds on** | *004 - Templates and Designs Governance POC (v2)*, reviewer notes *Leverage UDEx*, team proposal *Build UDEX files once from Artifactory* (called the **Artifactory build proposal** below) |
 | **Platform** | AEM Edge Delivery Services · Document Authoring (DA) · Experience Workspace (EW) · Author Kit |
@@ -79,8 +79,8 @@
 | Block/variant allowlist per template | Not started (needs agreed templates) |
 | DA permissions sheet in the org config | Not started (needs groups) |
 | Layer 2 blocks styled as UDEX | Not started |
-| Layer 3 UDEX web components | **Smoke test passed** (2026-11-30): UDEX date picker built, served from the site and working on `/events/test-event/`, including in Experience Workspace. See 3.3 |
-| UDEX build setup (`tools/udex/`, `scripts/udex.js`, `scripts/vendor/udex/v2.64.0/`) | Done and committed (date picker only) |
+| Layer 3 UDEX web components | **Smoke test passed** (2026-11-30): UDEX date picker built, served from the site and working on `/events/test-event/`, including in Experience Workspace. See 3.3. **Masthead header** built and working on the preview (6.6) |
+| UDEX build setup (`tools/udex/`, `scripts/udex.js`, `scripts/vendor/udex/v2.64.0/`) | Done and committed (date picker and masthead) |
 | Event template set (landing, agenda, speakers, ...) | Draft from the SAP webinar page; rest pending |
 
 **Known issues in the current setup:**
@@ -248,18 +248,20 @@ tools/udex/                          ← build only; never served (.hlxignore) a
   package-lock.json
   .npmrc                             ← registry + ${ARTIFACTORY_TOKEN} (token never stored)
   src/udex-config.js                 ← Assets.js + setTheme/setLanguage exports
-  src/udex-masthead.js               ← masthead components only
-  src/udex-<component>.js            ← one entry per later component (date picker, wizard, media player)
+  src/udex-date-picker.js            ← date picker (built and tested, 3.3)
+  src/udex-masthead.js               ← masthead shell, item and mobile menu (built and tested, 6.6)
+  src/udex-<component>.js            ← one entry per later component (wizard, media player)
   rollup.config.mjs                  ← split build, version banner comment, no source maps
   README.md                          ← how to rebuild
 
-scripts/vendor/udex/v2.64.0/         ← build output, committed(298 files, ~15 MB with date picker)
+scripts/vendor/udex/v2.64.0/         ← build output, committed (302 files, ~15 MB with date picker and masthead)
   udex-config.js
   udex-date-picker.js
   udex-masthead.js
   chunks/*.js                        ← shared UI5 runtime, language and theme files
 scripts/udex.js                      ← small loader used by blocks
 blocks/date-picker/                  ← first Layer 3 block (smoke test)
+blocks/header/event-header.js        ← masthead header on event pages (6.6)
 styles/udex/v2.64.0/css_variables.css   ← full sap_glow tokens (existing path)
 styles/fonts/udex/72BrandVariable_Th-Blk.woff2  ← 72 font (existing path)
 ```
@@ -287,7 +289,7 @@ export default {
   input: {
     'udex-config': here('src/udex-config.js'),
     'udex-date-picker': here('src/udex-date-picker.js'),
-    // 'udex-masthead': here('src/udex-masthead.js'),   ← next component (step 4)
+    'udex-masthead': here('src/udex-masthead.js'),
   },
   output: {
     dir: `${OUT}/${VERSION}`,
@@ -344,7 +346,7 @@ export default async function loadUdex(name) {
 ```
 
 Blocks load UDEX lazily, e.g. the `date-picker` block calls `loadUdex('udex-date-picker')` from an `IntersectionObserver` (200px before the block enters the viewport) and sets `format-pattern` from the page language.
-```
+
 
 ### 6.6 Header block builds the masthead (Layer 3)
 
@@ -418,7 +420,7 @@ function guardEventPageLayout(locales) {
 }
 ```
 
-`event-name` / `event-url` stay allowed: owners may label the masthead, but not replace it (confirm with Q-C2).
+`event-name` / `event-url` are not used. The header has the same structure on every event page (SAP logo, jump links, Register now) and page metadata cannot change it. Its logo and Register now link come from the `header` page in the event's folder; who may edit that page is part of Q-E1.
 
 ### 7.2 Section colours and layout
 
@@ -484,7 +486,7 @@ Upgrade when the design changes, for security fixes, and periodically to stay in
 | 1 | Set up `tools/udex/` (package.json, lockfile, `.npmrc`, split rollup build, README) and add it to `.hlxignore` | Step 0 | `npm run build` writes `scripts/vendor/udex/v2.64.0/` | ✅ Done (public npm; `.npmrc` for Artifactory still open, Q-A5) |
 | 2 | Move token and font loading: first-screen tokens in `styles.css`, full file after first paint, font via `fonts.css` | — | Nothing UDEX-related blocks the first paint |
 | 3 | Fix the header/footer guard to use the configured locales | — | `/de/events/...` blocked; `/drafts/events/...` not treated as an event page |
-| 4 | Masthead header block (Layer 3) from the nav fragment, with event label from metadata | Steps 1, 2 | Global and event-branded masthead both work; no layout jump |
+| 4 | Masthead header block (Layer 3): SAP logo, jump links, Register now; no event name (6.6) | Step 1 | Masthead works at every screen size; no layout jump | ✅ Done 2026-11-30 on the preview; Experience Workspace check open (B4) |
 | 5 | Layer 2 blocks: hero, columns, card (speakers), accordion (agenda) styled as UDEX | Step 2 | SAP webinar page rebuilt with no UDEX JavaScript in the first section |
 | 6 | Video block: poster + MediaPlayer on click | Step 1 | Plays on the test page; no cost until clicked |
 | 7 | Section colour/layout guard on event pages | Draft list from designer | `background: hotpink` and unapproved grids are ignored |
@@ -564,7 +566,7 @@ Each question has a proposal, so the client can confirm or correct. If there's n
 | # | Question | Our proposal |
 |---|---|---|
 | Q-C1 | Which templates for the POC, with which required/optional sections and allowed blocks? | Landing, agenda, speakers; landing based on the SAP webinar page |
-| Q-C2 | Owners change text, images and links only. Anything else allowed (e.g. event label in the masthead, choice of 2–3 hero styles)? | Event label yes; hero style choice optional |
+| Q-C2 | Owners change text, images and links only. Anything else allowed (e.g. choice of 2–3 hero styles)? | No event name in the header (same as SAP's event pages); hero style choice optional |
 | Q-C3 | Do flagship events (Sapphire, TechEd) follow the same single theme? | If not, out of POC scope |
 | Q-C4 | Who is the block-library designer, and what is the handover (Figma)? Which section colours and layouts are approved? | Interim: we propose a list for sign-off |
 | Q-C5 | Who approves changes that reach all events at once (block code, UDEX upgrades)? | Dev lead + designer |
@@ -654,10 +656,12 @@ Migration of existing events.sap.com pages and redirects; past-event archive; an
 | Description | URL |
 |---|---|
 | DA repo (POC) | https://da.live/#/shubhangigaikar25/eds |
-| Template page (POC) | https://exercise-demo--eds--shubhangigaikar25.aem.page/templates/udex-page-template |
-| Test event page (POC) | https://exercise-demo--eds--shubhangigaikar25.aem.page/events/test-event/ |
+| Template page | https://exercise-demo--eds--shubhangigaikar25.aem.page/templates/udex-page-template |
+| Test event page | https://exercise-demo--eds--shubhangigaikar25.aem.page/events/test-event/ |
+| HR Connect blueprint home page (POC) | https://exercise-demo--eds--shubhangigaikar25.aem.page/blueprints/hr-connect/home |
+| SAP HR Connect reference page (source of the HR Connect blueprint) | https://testwebinars.dm.ux.sap.com/hrconnecttemplate/en_us/home.html |
 | GitHub repo (POC) | https://github.com/ShubhangiGaikar25/eds/tree/exercise-demo |
-| SAP webinar reference page | https://testwebinars.dm.ux.sap.com/translation/de_de/home.html |
+| SAP webinar reference page (German) | https://testwebinars.dm.ux.sap.com/translation/de_de/home.html |
 | **UDEX documentation (primary reference)** | https://udextest.z6.web.core.windows.net/v2/index.html?path=/docs/about-introduction--docs |
 | UDEX changelog (latest) | Docs site → *Documentation → Changelog → Version 2 → Latest* |
 | UDEX Getting Started (tokens, web components, CDN) | Docs site → *Documentation → Getting Started* |
