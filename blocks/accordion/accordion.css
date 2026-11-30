@@ -12,6 +12,7 @@
     padding: 16px 46px 16px 16px;
     cursor: pointer;
     list-style: none;
+
     /* hide default marker */
     font-weight: 600;
     transition: background-color 0.2s ease;
@@ -38,12 +39,14 @@
     border: solid currentcolor;
     border-width: 2px 2px 0 0;
     transform: translateY(-50%) rotate(135deg);
+
     /* points down when closed */
     transition: transform 0.2s ease;
 }
 
 .accordion .accordion-item[open] .accordion-item-label::after {
     transform: translateY(-25%) rotate(-45deg);
+
     /* points up when open */
 }
 
@@ -77,4 +80,112 @@
   width: 100%;
   height: auto;
   display: block;
+}
+
+/* Agenda variant: flat list, chevron left, abstract left + image right (matches SAP VEP) */
+.accordion.agenda {
+  max-width: var(--grid-container-width);
+  margin: 0 auto;
+}
+
+.accordion.agenda .accordion-item {
+  border: 0;
+  border-radius: 0;
+}
+
+.accordion.agenda .accordion-item + .accordion-item {
+  margin-top: 0;
+}
+
+.accordion.agenda .accordion-item-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 8px;
+  border-bottom: 1px solid var(--sapTile_SeparatorColor, #d5dadd);
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.accordion.agenda .accordion-item-label:hover,
+.accordion.agenda .accordion-item[open] > .accordion-item-label {
+  background-color: transparent;
+}
+
+/* Chevron on the left: points right when closed, down when open */
+.accordion.agenda .accordion-item-label::after {
+  content: none;
+}
+
+.accordion.agenda .accordion-item-label::before {
+  content: '';
+  flex: 0 0 42px;
+  height: 42px;
+  background-color: var(--udexColorBlue9, #0040b0);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 3l5 5-5 5' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px no-repeat;
+  transition: transform 0.2s ease;
+}
+
+.accordion.agenda .accordion-item[open] > .accordion-item-label::before {
+  transform: rotate(90deg);
+}
+
+/* Open session: abstract left (75%), image right */
+.accordion.agenda .accordion-item-body,
+.accordion.agenda .accordion-item[open] > .accordion-item-body {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-lg);
+  padding: 12px 16px;
+  border-top: 0;
+}
+
+.accordion.agenda .accordion-item-body > p {
+  flex: 1;
+  max-width: 75%;
+  margin: var(--spacing-md) 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+.accordion.agenda .accordion-item-body > p:has(picture) {
+  order: 2;
+  flex: 0 0 184px;
+  margin: 0 0 0 auto;
+}
+
+.accordion.agenda .accordion-item-body > p:empty {
+  display: none;
+}
+
+.accordion.agenda .accordion-item-body img {
+  display: block;
+  width: 184px;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+/* Breakout sessions: nested items, regular weight */
+.accordion.agenda .accordion-item[open] > .accordion-item-body:has(> .accordion-sub-item) {
+  display: block;
+}
+
+.accordion.agenda .accordion-item.accordion-sub-item > .accordion-item-label {
+  font-weight: 400;
+}
+
+@media (width < 600px) {
+  .accordion.agenda .accordion-item-body {
+    flex-direction: column;
+  }
+
+  .accordion.agenda .accordion-item-body > p {
+    max-width: none;
+  }
+
+  .accordion.agenda .accordion-item-body > p:has(picture) {
+    margin: 0;
+  }
 }

@@ -141,6 +141,57 @@
   line-height: 1.5;
 }
 
+/* Location variant: full-width navy band, white text, map right (matches SAP VEP) */
+.columns.location {
+  --columns-gap: var(--spacing-lg);
+
+  padding: var(--spacing-48) max(var(--spacing-md), calc((100% - var(--grid-container-width)) / 2));
+  background-color: var(--udexColorBlue11, #00144a);
+  color: #fff;
+}
+
+.columns.location > .row {
+  align-items: start;
+}
+
+.columns.location h1,
+.columns.location h2 {
+  margin: 0;
+  color: #fff;
+}
+
+.columns.location .col-1 > p {
+  margin: 0;
+  font-size: var(--font-size-h4);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.columns.location .col-1 > :is(h1, h2) + p {
+  margin-top: var(--spacing-20);
+}
+
+.columns.location .col-1 > p:has(a) {
+  margin-top: var(--spacing-40);
+}
+
+.columns.location a.btn {
+  padding: 12px 14px;
+  border: 1px solid var(--udexColorBlue8, #0057d2);
+  border-radius: 8px;
+  background-color: var(--udexColorBlue8, #0057d2);
+  color: #fff;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+
+.columns.location .col-2 img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
 @media (width >= 900px) {
   .columns {
     .row {
