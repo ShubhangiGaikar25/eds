@@ -1,0 +1,1 @@
+var O="© {0} SAP SE או חברה המסונפת ל-SAP. כל הזכויות שמורות.",A="סקירה",I="יציאה",P="קישורים ראשיים",S="חזור למעלה",T={COPYRIGHT:O,OVERVIEW:A,LOGOUT:I,MAIN_LINKS:P,BACK_TO_TOP:S};export{S as BACK_TO_TOP,O as COPYRIGHT,I as LOGOUT,P as MAIN_LINKS,A as OVERVIEW,T as default};

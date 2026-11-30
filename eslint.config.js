@@ -4,8 +4,10 @@ import { recommended, source, test } from '@adobe/eslint-config-helix';
 
 export default defineConfig([
   globalIgnores([
-    '**/deps',
-  ]),
+  '**/deps',
+  'scripts/vendor/**',
+  'tools/udex/**',
+]),
   {
     languageOptions: {
       ...recommended.languageOptions,
