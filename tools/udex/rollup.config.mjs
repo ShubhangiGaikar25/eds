@@ -15,6 +15,7 @@ export default {
   input: {
     'udex-config': here('src/udex-config.js'),
     'udex-date-picker': here('src/udex-date-picker.js'),
+    'udex-masthead': here('src/udex-masthead.js'),
   },
   output: {
     dir: `${OUT}/${VERSION}`,
