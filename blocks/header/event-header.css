@@ -59,6 +59,32 @@ header .event-header-actions {
   scroll-margin-top: var(--header-height);
 }
 
+/* UDEX masthead (Layer 3): replaces the plain bar once loaded.
+   The masthead is full width with its own padding and grey background.
+   The base header clips to its height; the masthead's menus need to overflow it. */
+header:has(.event-masthead) {
+  overflow: visible;
+  max-height: none;
+
+  /* stylelint-disable-next-line custom-property-pattern -- UDEX token name */
+  background-color: var(--udexColorGrey1, #f5f6f7);
+}
+
+header .event-masthead {
+  display: flex;
+  align-items: center;
+  min-height: var(--header-height);
+}
+
+header .event-masthead udex-masthead-shell {
+  display: block;
+  width: 100%;
+}
+
+header .event-masthead .event-masthead-register {
+  white-space: nowrap;
+}
+
 @media (width >= 900px) {
   header .event-header-nav {
     display: block;

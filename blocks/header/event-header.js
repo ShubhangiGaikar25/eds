@@ -1,5 +1,6 @@
-import { getConfig, loadStyle } from '../../scripts/ak.js';
+import { getConfig, getMetadata, loadStyle } from '../../scripts/ak.js';
 import { loadFragment } from '../fragment/fragment.js';
+import loadUdex from '../../scripts/udex.js';
 
 const HOME_URL = 'https://www.sap.com';
 const LOGO_TEXT = 'SAP';
@@ -10,71 +11,162 @@ const titleCase = (id) => id
   .join(' ');
 
 /**
- * Builds the logo link from the authored "header" page.
- * Falls back to a text link if the logo image is missing or failed to upload.
+ * Reads logo, event label and Register button from the authored "header" page.
+ * The logo falls back to text if the image is missing or failed to upload.
  */
-function buildBrand(content) {
+function readHeaderPage(content) {
   const img = content.querySelector('img');
-  const authoredLink = img?.closest('a');
-  const brand = document.createElement('a');
-  brand.className = 'event-header-brand';
-  brand.href = authoredLink?.href || HOME_URL;
-
-  const broken = !img || img.getAttribute('src') === 'about:error';
-  if (broken) {
-    brand.textContent = LOGO_TEXT;
-    return brand;
-  }
-  img.loading = 'eager';
-  if (!img.alt) img.alt = LOGO_TEXT;
-  brand.append(img.closest('picture') || img);
-  return brand;
+  const logo = img && img.getAttribute('src') !== 'about:error' ? img : null;
+  const register = content.querySelector('a.btn') || content.querySelector('strong a');
+  // Event label: page metadata "event-name", else plain text on the header page
+  const text = [...content.querySelectorAll('p, div')]
+    .find((el) => !el.querySelector('a, img, p, div') && el.textContent.trim());
+  return {
+    logo,
+    homeUrl: img?.closest('a')?.href || HOME_URL,
+    register,
+    siteLabel: getMetadata('event-name') || text?.textContent.trim() || '',
+  };
 }
 
 /**
- * Builds the jump links from the sections of the current page that have an id
- * (set with section-metadata "id"). Pages without such sections get no links.
+ * Jump links from the sections of the current page that have an id
+ * (set with section-metadata "id"). Pages without such sections get none.
  */
-function buildJumpNav() {
-  const sections = [...document.querySelectorAll('main > div[id]')];
-  if (!sections.length) return null;
-
-  const nav = document.createElement('nav');
-  nav.className = 'event-header-nav';
-  nav.setAttribute('aria-label', 'Event sections');
-  const list = document.createElement('ul');
-
-  const links = sections.map((section) => {
+function readSections() {
+  return [...document.querySelectorAll('main > div[id]')].map((section) => {
     // Headings get automatic ids; drop one that repeats its section's id (ids must be unique)
     section.querySelector(`[id="${section.id}"]`)?.removeAttribute('id');
-
-    const li = document.createElement('li');
-    const a = document.createElement('a');
-    a.href = `#${section.id}`;
-    a.textContent = section.dataset.navLabel || titleCase(section.id);
-    li.append(a);
-    list.append(li);
-    return { a, section };
+    return { section, href: `#${section.id}`, label: section.dataset.navLabel || titleCase(section.id) };
   });
-  nav.append(list);
+}
 
-  // Mark the section currently in view
+/** Calls onChange(section) whenever a different section is in the middle of the viewport */
+function watchCurrentSection(links, onChange) {
+  if (!links.length) return;
   const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      links.forEach(({ a, section }) => {
-        if (section === entry.target) a.setAttribute('aria-current', 'location');
+    entries.forEach((entry) => { if (entry.isIntersecting) onChange(entry.target); });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  links.forEach(({ section }) => observer.observe(section));
+}
+
+/* ---------- Plain header: shows first, and stays if UDEX can't load ---------- */
+
+function buildPlainHeader({ logo, homeUrl, register }, links) {
+  const bar = document.createElement('div');
+  bar.className = 'event-header';
+
+  const brand = document.createElement('a');
+  brand.className = 'event-header-brand';
+  brand.href = homeUrl;
+  if (logo) {
+    const logoImg = logo.cloneNode(true);
+    logoImg.loading = 'eager';
+    if (!logoImg.alt) logoImg.alt = LOGO_TEXT;
+    brand.append(logoImg);
+  } else {
+    brand.textContent = LOGO_TEXT;
+  }
+  bar.append(brand);
+
+  if (links.length) {
+    const nav = document.createElement('nav');
+    nav.className = 'event-header-nav';
+    nav.setAttribute('aria-label', 'Event sections');
+    const list = document.createElement('ul');
+    const anchors = links.map(({ href, label }) => {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = href;
+      a.textContent = label;
+      li.append(a);
+      list.append(li);
+      return a;
+    });
+    nav.append(list);
+    bar.append(nav);
+    watchCurrentSection(links, (section) => {
+      anchors.forEach((a, i) => {
+        if (links[i].section === section) a.setAttribute('aria-current', 'location');
         else a.removeAttribute('aria-current');
       });
     });
-  }, { rootMargin: '-45% 0px -50% 0px' });
-  links.forEach(({ section }) => observer.observe(section));
+  }
 
-  return nav;
+  if (register) {
+    const actions = document.createElement('p');
+    actions.className = 'event-header-actions';
+    const button = register.cloneNode(true);
+    button.classList.add('btn', 'btn-primary');
+    actions.append(button);
+    bar.append(actions);
+  }
+  return bar;
+}
+
+/* ---------- UDEX masthead (Layer 3): replaces the plain header once loaded ---------- */
+
+function createMastheadItem({ href, label }) {
+  const item = document.createElement('udex-masthead-item');
+  item.setAttribute('href', href);
+  item.setAttribute('label', label);
+  item.textContent = label;
+  return item;
+}
+
+function buildMasthead(data, links, eventRoot) {
+  const {
+    logo, homeUrl, register, siteLabel,
+  } = data;
+  const shell = document.createElement('udex-masthead-shell');
+  shell.setAttribute('home-url', homeUrl);
+  if (logo) {
+    shell.setAttribute('logo-url', logo.currentSrc || logo.src);
+    shell.setAttribute('logo-alt', logo.alt || LOGO_TEXT);
+  }
+  if (siteLabel) {
+    shell.setAttribute('site-label', siteLabel);
+    shell.setAttribute('site-label-url', `${eventRoot}home`);
+  }
+
+  const items = links.map(createMastheadItem);
+  shell.append(...items);
+
+  if (links.length || register) {
+    const mobileMenu = document.createElement('udex-masthead-mobile-menu');
+    mobileMenu.slot = 'mobileMenu';
+    mobileMenu.append(...links.map(createMastheadItem));
+    // The shell hides its right-hand area on small screens: repeat the button in the mobile menu
+    if (register) {
+      const mobileButton = register.cloneNode(true);
+      mobileButton.classList.add('btn', 'btn-primary', 'event-masthead-register');
+      mobileButton.slot = 'exploreSapMobileButton';
+      mobileMenu.append(mobileButton);
+    }
+    shell.append(mobileMenu);
+  }
+
+  watchCurrentSection(links, (section) => {
+    items.forEach((item, i) => { item.selected = links[i].section === section; });
+  });
+
+  // The shell has no slot for a call to action; its right-hand "support" area
+  // lines the button up with the masthead's own padding at every screen size.
+  if (register) {
+    const button = register.cloneNode(true);
+    button.classList.add('btn', 'btn-primary', 'event-masthead-register');
+    button.slot = 'support';
+    shell.append(button);
+  }
+
+  const bar = document.createElement('div');
+  bar.className = 'event-masthead';
+  bar.append(shell);
+  return bar;
 }
 
 /**
- * Event header: SAP logo, jump links, Register now.
+ * Event header: SAP logo, event label, jump links, Register now.
  * Content comes from the "header" page in the event's own folder,
  * so it can't be swapped through page metadata.
  * @param {Element} el The <header> element
@@ -86,23 +178,20 @@ export default async function decorateEventHeader(el, eventRoot) {
   document.body.classList.add('event-page');
 
   const content = await loadFragment(`${eventRoot}header`);
-  const register = content.querySelector('a.btn') || content.querySelector('strong a');
-
-  const bar = document.createElement('div');
-  bar.className = 'event-header';
-  bar.append(buildBrand(content));
-
-  const nav = buildJumpNav();
-  if (nav) bar.append(nav);
-
-  if (register) {
-    const actions = document.createElement('p');
-    actions.className = 'event-header-actions';
-    register.classList.add('btn', 'btn-primary');
-    actions.append(register);
-    bar.append(actions);
-  }
+  const data = readHeaderPage(content);
+  const links = readSections();
 
   await style;
-  el.append(bar);
+  const plain = buildPlainHeader(data, links);
+  el.append(plain);
+
+  try {
+    await loadUdex('udex-masthead');
+    const masthead = buildMasthead(data, links, eventRoot);
+    await customElements.whenDefined('udex-masthead-shell');
+    plain.replaceWith(masthead);
+  } catch (ex) {
+    // Keep the plain header; log for diagnosis
+    getConfig().log?.(ex, el);
+  }
 }
