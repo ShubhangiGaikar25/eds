@@ -54,11 +54,6 @@ header .event-header-actions {
   margin-inline-start: auto;
 }
 
-/* Keep jump-link targets clear of the fixed header */
-.event-page main > div[id] {
-  scroll-margin-top: var(--header-height);
-}
-
 /* UDEX masthead (Layer 3): replaces the plain bar once loaded.
    The masthead is full width with its own padding and grey background.
    The base header clips to its height; the masthead's menus need to overflow it. */

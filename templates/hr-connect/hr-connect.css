@@ -3,7 +3,7 @@
  * Loaded automatically on pages with "template: hr-connect" in their metadata
  * (the body gets the class "hr-connect-template").
  * Keep this for layout that is specific to HR Connect pages; block styles stay in the blocks.
+ *
+ * Jump links: the site's global scroll-padding-top already keeps sections clear of the
+ * fixed header, so no scroll-margin is set here.
  */
-.hr-connect-template main > div[id] {
-  scroll-margin-top: var(--header-height);
-}

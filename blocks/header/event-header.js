@@ -136,12 +136,12 @@ function buildMasthead(data, links, eventRoot) {
     const mobileMenu = document.createElement('udex-masthead-mobile-menu');
     mobileMenu.slot = 'mobileMenu';
     mobileMenu.append(...links.map(createMastheadItem));
-    // The shell hides its right-hand area on small screens: repeat the button in the mobile menu
+    // The shell hides its right-hand area on small screens, so Register now becomes the
+    // last mobile-menu entry. (Not the "exploreSapMobileButton" slot: it is reserved for
+    // SAP's Explore menu and throws "getSubItems is not a function" with a plain link.)
     if (register) {
-      const mobileButton = register.cloneNode(true);
-      mobileButton.classList.add('btn', 'btn-primary', 'event-masthead-register');
-      mobileButton.slot = 'exploreSapMobileButton';
-      mobileMenu.append(mobileButton);
+      const label = register.textContent.trim();
+      mobileMenu.append(createMastheadItem({ href: register.href, label }));
     }
     shell.append(mobileMenu);
   }
