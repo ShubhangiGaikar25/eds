@@ -79,7 +79,8 @@
 | Block/variant allowlist per template | Not started (needs agreed templates) |
 | DA permissions sheet in the org config | Not started (needs groups) |
 | Layer 2 blocks styled as UDEX | Not started |
-| Layer 3 UDEX web components | Not started |
+| Layer 3 UDEX web components | **Smoke test passed** (2026-11-30): UDEX date picker built, served from the site and working on `/events/test-event/`, including in Experience Workspace. See 3.3 |
+| UDEX build setup (`tools/udex/`, `scripts/udex.js`, `scripts/vendor/udex/v2.64.0/`) | Done and committed (date picker only) |
 | Event template set (landing, agenda, speakers, ...) | Draft from the SAP webinar page; rest pending |
 
 **Known issues in the current setup:**
@@ -133,11 +134,42 @@ The docs show *how to use* UDEX; the packages are *what we ship*. The docs site 
 | DatePicker (split build) | ~578 KB | ~127 KB |
 | Masthead, 7 components, single file | ~750 KB | ~147 KB |
 | Masthead + `Assets.js`, single file (all languages inlined) | ~15 MB | **~2.7 MB** |
+| **DatePicker, real Rollup build, German page** (everything the page downloads: config, runtime, component, German language files) | **~758 KB** | **~164 KB** (measured in the smoke test, 3.3) |
 
 **What this means:**
 - Even the simplest component carries the UI5 runtime (~50 KB compressed). Content blocks must not use web components.
 - A "single file with everything inlined" build that includes `Assets.js` is larger than sap.com's own 1.2 MB masthead. Use a split build.
 - The full masthead is about 60% of sap.com's 1.2 MB, not "a small fraction". Trim it by leaving out parts event pages don't need.
+
+### 3.3 Smoke test results (step 0, 2026-11-30)
+
+**Result: go.** UDEX web components work in the POC setup. Fallback approach C (tokens only) is not needed.
+
+**What was tested:** `udex-date-picker` from `@sapudex/web-components` 2.64.0, built with the `tools/udex/` Rollup setup (split build, ~15 seconds), committed to `scripts/vendor/udex/v2.64.0/` (298 files, ~15 MB) and loaded by the `date-picker` block through `scripts/udex.js`. First in a local copy of the POC page setup, then on the preview (`/events/test-event/`) and in Experience Workspace.
+
+| Check | Result |
+|---|---|
+| Runs under the POC's CSP (`'nonce-aem' 'strict-dynamic'`, `require-trusted-types-for 'script'`, `font-src 'self'`) | ✅ With the POC's trusted-types default policy |
+| Renders and works | ✅ Calendar opens; picking a date fills the field and fires `selection-change` |
+| Theme and font | ✅ `sap_glow`; "72 Brand Variable" self-hosted |
+| English page (`/events/test-event/`) | ✅ "November 2026", value "Nov 18, 2026" |
+| German page | ✅ "Dezember 2026", weekdays "Mo., Di.…", screen-reader labels in German ("Nächster Monat"); value "18.11.2026" with the German format |
+| Keyboard | ✅ Tab to the calendar button, Enter opens. Alt+↓ from the text field doesn't open it (minor gap vs. standard UI5) |
+| Lazy loading | ✅ No UDEX file downloads until the block is near the viewport; block reserves 42px, no layout jump |
+| Files downloaded | 5 (English page) / 7 (German page) of 298; only the page's language |
+| Download size | ~164 KB compressed JavaScript on a German page |
+| Requests to other sites | ✅ None (after the font setting below) |
+| Console errors | ✅ None |
+| Experience Workspace (Q11) | ✅ Date picker works in the editor and the page stays editable |
+
+**Findings to keep:**
+
+1. **Font setting (required).** UI5 (which UDEX builds on) loads 36 font files from `cdn.jsdelivr.net` by default. The CSP blocks them (36 console errors) and it would be an outside dependency. Fix: `"defaultFontLoading": false` in the `data-ui5-config` script in `head.html`. UDEX's own font is self-hosted.
+2. **Date formats per language.** UDEX defaults to the English pattern `MMM dd, yyyy` on every page. The `date-picker` block sets `format-pattern` per page language; German (`dd.MM.yyyy`) is done, other languages (e.g. French) still need an entry.
+3. **Event name.** The date picker fires `selection-change` (detail: `timestamp`, `selectedDates`, `selectedValues`), not `change`. Relevant for the registration work (topic 08).
+4. **Size.** ~164 KB compressed for one interactive component confirms the layer rule: real UDEX components only for interactive parts, loaded lazily; content blocks stay Layer 2.
+5. **Build notes.** Rollup entry paths must be relative to the config file (fixed in 6.3). "Circular dependency" warnings come from UI5 and are harmless. On Windows, PowerShell may block `npm`; use `npm.cmd` or Command Prompt.
+6. **Repo settings.** `scripts/vendor/**` and `tools/udex/**` excluded from ESLint; `tools/udex/` added to `.hlxignore` (the build folder is not published; verified it returns 404).
 
 ---
 
@@ -221,11 +253,13 @@ tools/udex/                          ← build only; never served (.hlxignore) a
   rollup.config.mjs                  ← split build, version banner comment, no source maps
   README.md                          ← how to rebuild
 
-scripts/vendor/udex/v2.64.0/         ← build output, committed
+scripts/vendor/udex/v2.64.0/         ← build output, committed(298 files, ~15 MB with date picker)
   udex-config.js
+  udex-date-picker.js
   udex-masthead.js
   chunks/*.js                        ← shared UI5 runtime, language and theme files
 scripts/udex.js                      ← small loader used by blocks
+blocks/date-picker/                  ← first Layer 3 block (smoke test)
 styles/udex/v2.64.0/css_variables.css   ← full sap_glow tokens (existing path)
 styles/fonts/udex/72BrandVariable_Th-Blk.woff2  ← 72 font (existing path)
 ```
@@ -234,29 +268,36 @@ Versioned folders give cache-busting and simple rollback. Keep the existing toke
 
 ### 6.3 Build (split, not inlined)
 
+Tested version (smoke test, 3.3). Paths are relative to the config file, so the build works from any folder:
+
 ```js
-// tools/udex/rollup.config.mjs (sketch)
+// tools/udex/rollup.config.mjs
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import resolve from '@rollup/plugin-node-resolve';
 import json from '@rollup/plugin-json';
 import terser from '@rollup/plugin-terser';
-import pkg from '@sapudex/web-components/package.json' with { type: 'json' };
 
+const pkg = JSON.parse(readFileSync(new URL('./node_modules/@sapudex/web-components/package.json', import.meta.url)));
 const VERSION = `v${pkg.version}`;
+const here = (path) => fileURLToPath(new URL(path, import.meta.url));
+const OUT = process.env.UDEX_OUT || here('../../scripts/vendor/udex');
 
 export default {
   input: {
-    'udex-config': 'src/udex-config.js',
-    'udex-masthead': 'src/udex-masthead.js',
-    // 'udex-date-picker': 'src/udex-date-picker.js',
+    'udex-config': here('src/udex-config.js'),
+    'udex-date-picker': here('src/udex-date-picker.js'),
+    // 'udex-masthead': here('src/udex-masthead.js'),   ← next component (step 4)
   },
   output: {
-    dir: `../../scripts/vendor/udex/${VERSION}`,
+    dir: `${OUT}/${VERSION}`,
     format: 'es',
     entryFileNames: '[name].js',
     chunkFileNames: 'chunks/[name]-[hash].js',
-    banner: `/* @sapudex/web-components ${pkg.version} */`,
+    banner: `/* @sapudex/web-components ${pkg.version} - built for EDS, do not edit */`,
   },
-  plugins: [resolve(), json(), terser()],
+  maxParallelFileOps: 4,
+  plugins: [resolve({ browser: true }), json(), terser({ maxWorkers: 2 })],
 };
 ```
 
@@ -273,7 +314,7 @@ The build script also copies `css_variables.css` (sap_glow) and the 72 font into
 
 | File | How it loads | Why |
 |---|---|---|
-| `head.html` | `<script data-ui5-config type="application/json">{ "theme": "sap_glow" }</script>` only | Tiny; blocks nothing |
+| `head.html` | `<script data-ui5-config type="application/json">{ "theme": "sap_glow", "defaultFontLoading": false }</script>` only | Tiny; blocks nothing. `defaultFontLoading: false` stops UI5 loading fonts from a CDN (3.3) |
 | `styles/styles.css` | First-screen tokens only; project variables point at UDEX values | Fast first screen |
 | `styles/fonts.css` | `@font-face` for 72 with `font-display: swap` and a size-matched fallback | No invisible text, no layout jump |
 | `css_variables.css` (full tokens) | Loaded after the first paint (lazy styles or from the header block) | Not needed for the first screen |
@@ -281,21 +322,28 @@ The build script also copies `css_variables.css` (sap_glow) and the 72 font into
 
 ### 6.5 Loader
 
+Tested version (smoke test, 3.3), using Author Kit's code base path:
+
 ```js
 // scripts/udex.js
+import { getConfig } from './ak.js';
+
 const UDEX_VERSION = 'v2.64.0';
-const BASE = `/scripts/vendor/udex/${UDEX_VERSION}`; // adapt to Author Kit's code base path
 
 let ready;
 
-export async function loadUdex(name) {
-  ready ??= import(`${BASE}/udex-config.js`).then(({ setTheme, setLanguage }) => {
+export default async function loadUdex(name) {
+  const base = `${getConfig().codeBase}/scripts/vendor/udex/${UDEX_VERSION}`;
+  ready ??= import(`${base}/udex-config.js`).then(({ setTheme, setLanguage }) => {
     setTheme('sap_glow');
     setLanguage(document.documentElement.lang || 'en');
   });
   await ready;
-  return import(`${BASE}/${name}.js`);
+  return import(`${base}/${name}.js`);
 }
+```
+
+Blocks load UDEX lazily, e.g. the `date-picker` block calls `loadUdex('udex-date-picker')` from an `IntersectionObserver` (200px before the block enters the viewport) and sets `format-pattern` from the page language.
 ```
 
 ### 6.6 Header block builds the masthead (Layer 3)
@@ -432,8 +480,8 @@ Upgrade when the design changes, for security fixes, and periodically to stay in
 
 | # | Step | Depends on | Done when |
 |---|---|---|---|
-| 0 | **Smoke test:** bundle one component (DatePicker), render it on a test event page with `sap_glow` and German | — | It renders and works; go/no-go for Layer 3 |
-| 1 | Set up `tools/udex/` (package.json, lockfile, `.npmrc`, split rollup build, README) and add it to `.hlxignore` | Step 0 | `npm run build` writes `scripts/vendor/udex/v2.64.0/` |
+| 0 | **Smoke test:** bundle one component (DatePicker), render it on a test event page with `sap_glow` and German | — | It renders and works; go/no-go for Layer 3 | ✅ **Done 2026-11-30: go** (3.3) |
+| 1 | Set up `tools/udex/` (package.json, lockfile, `.npmrc`, split rollup build, README) and add it to `.hlxignore` | Step 0 | `npm run build` writes `scripts/vendor/udex/v2.64.0/` | ✅ Done (public npm; `.npmrc` for Artifactory still open, Q-A5) |
 | 2 | Move token and font loading: first-screen tokens in `styles.css`, full file after first paint, font via `fonts.css` | — | Nothing UDEX-related blocks the first paint |
 | 3 | Fix the header/footer guard to use the configured locales | — | `/de/events/...` blocked; `/drafts/events/...` not treated as an event page |
 | 4 | Masthead header block (Layer 3) from the nav fragment, with event label from metadata | Steps 1, 2 | Global and event-branded masthead both work; no layout jump |
@@ -442,7 +490,7 @@ Upgrade when the design changes, for security fixes, and periodically to stay in
 | 7 | Section colour/layout guard on event pages | Draft list from designer | `background: hotpink` and unapproved grids are ignored |
 | 8 | Fix the weekly job (section 8) | Q-A5 | A simulated version bump produces a correct PR, no push to `main` |
 | 9 | DA permissions sheet | Q-E1 | Owner can edit `/events/**`, not `/fragments/**` or `/library/**` |
-| 10 | Measure: page speed with/without Layer 3; EW in-place editing with UDEX components | Steps 4–6 | Results documented; Layer 2/3 split confirmed |
+| 10 | Measure: page speed with/without Layer 3; EW in-place editing with UDEX components | Steps 4–6 | Results documented; Layer 2/3 split confirmed | Partly: EW editing ✅ for the date picker (3.3); page speed still to measure |
 | 11 | Block-to-UDEX mapping table and event template set (landing first) | Q-C1, Q-C4 | Agreed with the designer and business |
 
 ---
@@ -473,10 +521,11 @@ Unless the client says otherwise:
 | # | Item | Type | Blocks POC? | Mitigation |
 |---|---|---|---|---|
 | B1 | UDEX and 72 font licence not stated (Q-B1) | Legal | No (preview only); **yes for go-live** | Written approval before anything is public |
-| B2 | UDEX components not yet run in a browser in our setup | Technical | Until step 0 | Smoke test first; fallback approach C |
+| B2 | ~~UDEX components not yet run in a browser in our setup~~ | Technical | ✅ **Closed 2026-11-30** | Smoke test passed (3.3); fallback C not needed |
 | B3 | Artifactory access and whether CI can reach it (Q-A5) | Access | Partly (build step) | Public npm for the POC; manual build fallback |
-| B4 | Shadow DOM vs EW in-place editing (Q11) | Technical | No | Layer 2 for content; test in step 10; sap.com's shadowless mode (Q-A3) |
-| B5 | Bundle size hurts page speed | Performance | No | Split build, lazy loading, trimmed masthead |
+| B4 | Shadow DOM vs EW in-place editing (Q11) | Technical | ✅ **Answered for the date picker** (3.3) | Page stays editable with a UDEX component on it. Re-check for the masthead (step 4) |
+| B5 | Bundle size hurts page speed | Performance | No | Measured: ~164 KB compressed for the date picker, loaded lazily. Split build, lazy loading, trimmed masthead; page-speed run still open (step 10) |
+| B11 | UI5 loads fonts from an outside CDN by default | Technical | ✅ **Fixed** | `"defaultFontLoading": false` in `head.html` (3.3). Keep it when editing `head.html` |
 | B6 | No designer or approved designs yet (Q-C4) | Process | Partly (fidelity) | Match UDEX look from components; sign-off later |
 | B7 | Templates not agreed (Q-C1) | Business | No | Use the webinar page as the stand-in landing template |
 | B8 | SAP service endpoints for the masthead (Q-H3) | Integration | For step 4 data only | Static nav first; services later |
@@ -578,9 +627,11 @@ Migration of existing events.sap.com pages and redirects; past-event archive; an
 | Rollback | Decision | Revert the PR |
 | Component loading | Decision | Per block, lazily, split build |
 | Bundler | Decision | Rollup (split output) |
-| In-place editing with UDEX components (Q11) | Test | Step 10 |
-| Bundle size and page speed | Test | Steps 0 and 10 |
-| Browser behaviour of UDEX components | Test | Step 0 |
+| In-place editing with UDEX components (Q11) | Test | ✅ Works for the date picker (3.3); re-check for the masthead |
+| Bundle size and page speed | Test | Size ✅ ~164 KB compressed (date picker, German page); page speed still open (step 10) |
+| Browser behaviour of UDEX components | Test | ✅ Works under the POC's CSP and trusted types (3.3) |
+| UI5 font loading | Decision | `"defaultFontLoading": false`; UDEX font self-hosted |
+| Date format per language | Decision | Set by the block from the page language; German `dd.MM.yyyy` done, others to add |
 
 ---
 
