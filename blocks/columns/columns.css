@@ -107,6 +107,40 @@
   font-size: var(--font-size-sm);
 }
 
+/* Speaker variant: match the SAP VEP "Featured Speakers" layout */
+.columns.speaker {
+  max-width: var(--grid-container-width);
+  margin-inline: auto;
+  row-gap: var(--spacing-48);
+}
+
+.columns.speaker > .row {
+  row-gap: var(--spacing-48);
+}
+
+.columns.speaker img {
+  width: 160px;
+  height: 160px;
+  margin: 0 auto;
+}
+
+.columns.speaker p:has(picture) {
+  margin: 0;
+}
+
+.columns.speaker h3 {
+  margin: var(--spacing-lg) 0 0;
+  font-size: var(--font-size-h4);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.columns.speaker p:not(:has(picture)) {
+  margin: var(--spacing-md) 0 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
 @media (width >= 900px) {
   .columns {
     .row {
