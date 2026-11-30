@@ -162,6 +162,17 @@ function buildMasthead(data, links, eventRoot) {
   const bar = document.createElement('div');
   bar.className = 'event-masthead';
   bar.append(shell);
+
+  // Below 1280px the masthead switches to its mobile layout and hides the right-hand area.
+  // Keep Register now visible next to the menu button (CSS shows it below 1280px only),
+  // and hide it while the menu is open (the menu has its own Register now entry).
+  if (register) {
+    const cta = register.cloneNode(true);
+    cta.classList.add('btn', 'btn-primary', 'event-masthead-cta');
+    bar.append(cta);
+    shell.addEventListener('mobile-menu-open', () => bar.classList.add('is-menu-open'));
+    shell.addEventListener('mobile-menu-close', () => bar.classList.remove('is-menu-open'));
+  }
   return bar;
 }
 
