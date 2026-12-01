@@ -1,4 +1,30 @@
+/**
+ * Builds a real <table> from the block's rows when the author typed the rows straight
+ * into the block (e.g. an agenda: "Uhrzeit | Beschreibung"). The first row is the header.
+ */
+function buildTable(el) {
+  const rows = [...el.querySelectorAll(':scope > div')];
+  if (!rows.length) return;
+  const table = document.createElement('table');
+  const thead = document.createElement('thead');
+  const tbody = document.createElement('tbody');
+  rows.forEach((row, idx) => {
+    const tr = document.createElement('tr');
+    [...row.children].forEach((cell) => {
+      const td = document.createElement(idx === 0 ? 'th' : 'td');
+      if (idx === 0) td.scope = 'col';
+      td.append(...cell.childNodes);
+      tr.append(td);
+    });
+    (idx === 0 ? thead : tbody).append(tr);
+  });
+  table.append(thead, tbody);
+  el.replaceChildren(table);
+}
+
 export default function init(el) {
+  if (!el.querySelector('table')) buildTable(el);
+
   const tables = el.querySelectorAll('table');
   for (const table of tables) {
     let thead = table.querySelector('table > thead');

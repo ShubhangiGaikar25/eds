@@ -24,7 +24,13 @@ const locales = {
 const linkBlocks = [
   { fragment: '/fragments/' },
   { schedule: '/schedules/' },
-  { youtube: 'https://www.youtube' },
+  // Only video links become embeds; channel links (e.g. in the footer) stay links
+  { youtube: 'youtube.com/watch' },
+  { youtube: 'youtube.com/embed/' },
+  { youtube: 'youtu.be/' },
+  // Links to video files (HLS or mp4) become a video player, e.g. SAP's media library
+  { video: '.m3u8' },
+  { video: '.mp4' },
 ];
 
 // Blocks with self-managed styles

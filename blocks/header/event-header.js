@@ -17,7 +17,9 @@ const titleCase = (id) => id
  * as on sap.com). Header pages without one (e.g. HR Connect) show no name.
  * Page metadata can't set or change any of these.
  */
-function readHeaderPage(content) {
+function readHeaderPage(page) {
+  // Only the Header table counts (the page may also hold a Side Nav table)
+  const content = page.querySelector('.header') || page;
   const img = content.querySelector('img');
   const logo = img && img.getAttribute('src') !== 'about:error' ? img : null;
   const register = content.querySelector('a.btn') || content.querySelector('strong a');
@@ -29,6 +31,21 @@ function readHeaderPage(content) {
     register,
     siteLabel: nameCell?.textContent.trim() || '',
   };
+}
+
+/**
+ * Optional side menu (a "Side Nav" table on the header page, e.g. SAP NOW events):
+ * placed in a left column next to the page content.
+ */
+function placeSideNav(page) {
+  const nav = page.querySelector('.side-nav');
+  const main = document.querySelector('main');
+  if (!nav || !main) return;
+  const aside = document.createElement('aside');
+  aside.className = 'event-side-nav';
+  aside.append(nav);
+  main.prepend(aside);
+  document.body.classList.add('has-side-nav');
 }
 
 /**
@@ -179,7 +196,8 @@ function buildMasthead(data, links, eventRoot) {
 }
 
 /**
- * Event header: SAP logo, optional event name, jump links, Register now.
+ * Event header: SAP logo, optional event name, jump links, Register now,
+ * and an optional side menu.
  * Jump links come from sections with an id; pages without such sections get none.
  * Content comes from the "header" page in the event's own folder,
  * so it can't be swapped through page metadata.
@@ -192,6 +210,7 @@ export default async function decorateEventHeader(el, eventRoot) {
   document.body.classList.add('event-page');
 
   const content = await loadFragment(`${eventRoot}header`);
+  placeSideNav(content);
   const data = readHeaderPage(content);
   const links = readSections();
 

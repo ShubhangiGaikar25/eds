@@ -55,3 +55,159 @@ footer {
     }
   }
 }
+
+/* ---------- SAP footer (sap.com layout) ----------
+   Used when the footer page has link columns (headings + lists): logo, 4 link columns,
+   copyright, social icons, back-to-top. The rating band sits above it. */
+
+/* stylelint-disable custom-property-pattern -- UDEX token names */
+footer .section-rating {
+  background-color: var(--udexColorGrey1, #f5f6f7);
+}
+
+footer:has(.section-links) {
+  background-color: var(--udexColorGrey2, #eaecee);
+  color: var(--udexColorGrey8, #354a5f);
+}
+
+footer:has(.section-links) .footer-content {
+  position: relative;
+  max-width: none;
+  margin: 0;
+  padding: var(--spacing-48) var(--spacing-24) var(--spacing-40);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+footer:has(.section-links) a {
+  color: var(--udexColorGrey8, #354a5f);
+}
+
+footer:has(.section-links) a:hover {
+  text-decoration: underline;
+}
+
+footer .section-brand img {
+  display: block;
+  width: auto;
+  height: 32px;
+}
+
+footer .section-links h2,
+footer .section-links h3 {
+  margin: var(--spacing-32) 0 var(--spacing-20);
+  color: var(--udexColorGrey8, #354a5f);
+  font-size: var(--udexTypographyBodySFontSize, 16px);
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+footer .section-links ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+footer .section-links li {
+  margin: 0 0 var(--spacing-16);
+}
+
+footer .section-copyright {
+  margin-top: var(--spacing-40);
+  color: var(--udexColorGrey7, #475e75);
+  font-size: var(--udexTypographyBodyXSFontSize, 14px);
+}
+
+footer:has(.section-links) .section-copyright {
+  display: block;
+}
+
+footer .section-social ul {
+  display: flex;
+  gap: var(--spacing-12);
+  margin: var(--spacing-20) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+footer .section-social li {
+  margin: 0;
+}
+
+footer:has(.section-links) .section-social a {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  background-color: var(--udexColorNeutralWhite, #fff);
+  color: var(--udexColorGrey9, #223548);
+}
+
+footer .section-social svg {
+  width: 16px;
+  height: 16px;
+}
+
+footer .footer-top {
+  position: absolute;
+  top: var(--spacing-40);
+  right: var(--spacing-16);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--udexColorBlue9, #0040b0);
+}
+
+footer .footer-top svg {
+  width: 24px;
+  height: 24px;
+}
+
+@media (width >= 980px) {
+  footer:has(.section-links) .footer-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    column-gap: var(--spacing-16);
+    padding: 72px 72px var(--spacing-48);
+  }
+
+  footer:has(.section-links) .section-brand {
+    grid-column: 1;
+  }
+
+  footer:has(.section-links) .section-links {
+    grid-column: 2;
+  }
+
+  footer:has(.section-links) .section-legal,
+  footer:has(.section-links) .section-copyright,
+  footer:has(.section-links) .section-social {
+    grid-column: 1 / -1;
+  }
+
+  /* Headings and lists are siblings: each heading + list pair becomes a column */
+  footer .section-links .default-content {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    grid-auto-flow: column;
+    column-gap: var(--spacing-48);
+  }
+
+  footer .section-links h2,
+  footer .section-links h3 {
+    margin-top: 0;
+  }
+
+  footer:has(.section-links) .section-copyright {
+    margin-top: var(--spacing-64);
+  }
+}
+
+@media (width >= 1600px) {
+  footer:has(.section-links) .footer-content {
+    padding-inline: 84px;
+  }
+}

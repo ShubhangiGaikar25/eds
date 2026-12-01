@@ -14,7 +14,7 @@
 /* ---------- Page colours and text ---------- */
 .sap-now-template main {
   --sap-now-tile: color-mix(in srgb, var(--udexColorGrey11, #12171c) 94%, var(--udexColorNeutralWhite, #fff));
-  --sap-now-line: var(--udexColorGrey8, #354a5f);
+  --sap-now-line: color-mix(in srgb, var(--udexColorGrey8, #354a5f) 50%, var(--udexColorGrey9, #223548));
   --color-text: var(--udexColorGrey2, #eaecee);
   --color-link: var(--udexColorNeutralWhite, #fff);
 
@@ -101,6 +101,39 @@
 /* Text-only section with buttons = call-to-action band: centred */
 .sap-now-template main > .section:not(:has(.block-content)):has(.btn-group) .default-content {
   text-align: center;
+}
+
+/* ---------- Agenda table (Table block): open rows, time | description ---------- */
+.sap-now-template main .table {
+  max-width: var(--grid-container-width);
+  margin-inline: auto;
+  overflow-x: auto;
+}
+
+.sap-now-template main .table th,
+.sap-now-template main .table td {
+  padding: var(--spacing-8) var(--spacing-16);
+  border: 0;
+  border-bottom: 1px solid var(--sap-now-line);
+  color: var(--color-text);
+  font-size: var(--udexTypographyBodySFontSize, 16px);
+  line-height: 1.5;
+  text-align: start;
+  vertical-align: middle;
+}
+
+.sap-now-template main .table th {
+  color: var(--udexColorNeutralWhite, #fff);
+  font-weight: 700;
+}
+
+.sap-now-template main .table th:first-child,
+.sap-now-template main .table td:first-child {
+  width: 20%;
+}
+
+.sap-now-template main .table td p {
+  margin: 0;
 }
 
 /* ---------- Hero: text left, event graphic right (graphic hidden on phones) ---------- */
@@ -297,6 +330,21 @@
   text-decoration: underline;
 }
 
+/* ---------- Side menu (Side Nav on the event's header page) ---------- */
+.sap-now-template main .side-nav {
+  --side-nav-link-color: var(--udexColorBlue5, #4db1ff);
+  --side-nav-background: var(--udexColorGrey11, #12171c);
+}
+
+.sap-now-template main .side-nav .side-nav-title {
+  color: var(--udexColorNeutralWhite, #fff);
+}
+
+.sap-now-template main .side-nav .side-nav-cta a.btn.btn-primary {
+  border-color: var(--udexColorBlue7, #0070f2);
+  background-color: var(--udexColorBlue7, #0070f2);
+}
+
 /* ---------- Tablet and desktop ---------- */
 @media (width >= 640px) {
   .sap-now-template main h2 {
@@ -321,7 +369,7 @@
   .sap-now-template .hero .hero-background picture {
     display: block;
     inset: var(--spacing-40) calc((100% - var(--grid-container-width)) / 2) auto auto;
-    width: calc((var(--grid-container-width) - var(--spacing-32)) / 2);
+    width: calc((var(--grid-container-width) - var(--spacing-8)) / 2);
   }
 
   .sap-now-template .hero .hero-background img {
@@ -332,7 +380,7 @@
   /* Text in the left half, graphic in the right half */
   .sap-now-template .hero .hero-foreground {
     grid-template-columns: 1fr 1fr;
-    column-gap: var(--spacing-32);
+    column-gap: var(--spacing-8);
     padding-bottom: var(--spacing-96);
   }
 

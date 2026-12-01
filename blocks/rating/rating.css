@@ -1,0 +1,67 @@
+/* Rating band above the footer (matches sap.com "Wie bewerten Sie diese Seite?") */
+
+/* stylelint-disable custom-property-pattern -- UDEX token names */
+.rating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-16) var(--spacing-32);
+  padding: var(--spacing-40) var(--spacing-24);
+  text-align: center;
+}
+
+.rating .rating-question {
+  margin: 0;
+  color: var(--udexColorNeutralBlack, #000);
+  font-size: var(--udexTypographyHeadingMediumXXSFontSize, 20px);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.rating .rating-buttons {
+  display: flex;
+  gap: var(--spacing-16);
+}
+
+.rating .rating-buttons button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background-color: var(--udexColorBlue8, #0057d2);
+  color: var(--udexColorNeutralWhite, #fff);
+  cursor: pointer;
+}
+
+.rating .rating-buttons button:hover {
+  background-color: var(--udexColorBlue9, #0040b0);
+}
+
+.rating .rating-buttons svg {
+  width: 20px;
+  height: 20px;
+}
+
+.rating .rating-thanks {
+  display: none;
+  margin: 0;
+  font-size: var(--udexTypographyBodyMFontSize, 18px);
+}
+
+.rating.is-rated .rating-buttons {
+  display: none;
+}
+
+.rating.is-rated .rating-thanks {
+  display: block;
+}
+
+@media (width >= 640px) {
+  .rating .rating-question {
+    font-size: var(--udexTypographyHeadingMediumSFontSize, 28px);
+  }
+}
