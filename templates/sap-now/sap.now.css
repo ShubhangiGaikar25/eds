@@ -1,0 +1,348 @@
+/*
+ * SAP NOW template styles (matches the sap.com SAP NOW AI Tour event pages, "evening" look).
+ * Loaded automatically on pages with "template: sap-now" in their metadata
+ * (the body gets the class "sap-now-template"), so blocks stay unchanged elsewhere.
+ *
+ * Dark page content in UDEX tokens. The header (light UDEX masthead) and the footer
+ * keep the site's standard look, as on sap.com.
+ * Styles follow the content, not the page order: dividers sit between content sections,
+ * 3-column rows become tiles, text-only sections with buttons are centred call-to-action bands.
+ */
+
+/* stylelint-disable custom-property-pattern -- UDEX token names */
+
+/* ---------- Page colours and text ---------- */
+.sap-now-template main {
+  --sap-now-tile: color-mix(in srgb, var(--udexColorGrey11, #12171c) 94%, var(--udexColorNeutralWhite, #fff));
+  --sap-now-line: var(--udexColorGrey8, #354a5f);
+  --color-text: var(--udexColorGrey2, #eaecee);
+  --color-link: var(--udexColorNeutralWhite, #fff);
+
+  padding-bottom: var(--spacing-96);
+  background-color: var(--udexColorGrey11, #12171c);
+  color: var(--color-text);
+  font-size: var(--udexTypographyBodySFontSize, 16px);
+  line-height: 1.5;
+}
+
+.sap-now-template main h2 {
+  margin: 0 0 var(--spacing-20);
+  color: var(--color-text);
+  font-size: var(--udexTypographyHeadingBoldXXSFontSize, 20px);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.sap-now-template main .default-content p {
+  margin: 0;
+}
+
+/* ---------- Buttons: UDEX blue (bold link) and white outline (italic link) ---------- */
+.sap-now-template main a.btn {
+  padding: var(--spacing-8) var(--spacing-12);
+  border: 1px solid;
+  border-radius: 8px;
+  font-size: var(--udexTypographyBodySFontSize, 16px);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.sap-now-template main a.btn.btn-primary {
+  border-color: var(--udexColorBlue8, #0057d2);
+  background-color: var(--udexColorBlue8, #0057d2);
+  color: var(--udexColorNeutralWhite, #fff);
+}
+
+.sap-now-template main a.btn.btn-primary:hover {
+  border-color: var(--udexColorBlue9, #0040b0);
+  background-color: var(--udexColorBlue9, #0040b0);
+}
+
+.sap-now-template main a.btn.btn-secondary {
+  border-color: var(--udexColorNeutralWhite, #fff);
+  background-color: transparent;
+  color: var(--udexColorNeutralWhite, #fff);
+}
+
+.sap-now-template main a.btn.btn-secondary:hover {
+  background-color: var(--sap-now-tile);
+}
+
+/* Two buttons side by side: stacked and centred on phones */
+.sap-now-template main p.btn-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-16);
+  margin-top: var(--spacing-20);
+}
+
+/* ---------- Section rhythm ---------- */
+
+/* Grey divider between content sections (none directly under the hero, none on empty sections) */
+.sap-now-template main > .section:not(:has(.hero)) + .section:not(:empty)::before {
+  content: '';
+  display: block;
+  max-width: var(--grid-container-width);
+  margin: var(--spacing-48) auto var(--spacing-84);
+  border-top: 1px solid var(--udexColorGrey3, #d5dadd);
+}
+
+.sap-now-template main .default-content + .block-content {
+  margin-top: var(--spacing-40);
+}
+
+/* Button under a block ("Weitere Speaker", "Alle Sessions ansehen"): centred */
+.sap-now-template main .block-content + .default-content {
+  margin-top: var(--spacing-56);
+  text-align: center;
+}
+
+/* Text-only section with buttons = call-to-action band: centred */
+.sap-now-template main > .section:not(:has(.block-content)):has(.btn-group) .default-content {
+  text-align: center;
+}
+
+/* ---------- Hero: text left, event graphic right (graphic hidden on phones) ---------- */
+.sap-now-template .hero {
+  --min-height: 0;
+
+  color: var(--color-text);
+}
+
+.sap-now-template .hero .hero-background > div {
+  background-color: var(--udexColorGrey11, #12171c);
+}
+
+.sap-now-template .hero .hero-background picture {
+  display: none;
+}
+
+.sap-now-template .hero .hero-foreground {
+  grid-template-columns: 1fr;
+  padding: var(--spacing-40) 0 var(--spacing-56);
+  background: none;
+}
+
+.sap-now-template .hero .hero-foreground h1 {
+  margin: 0 0 var(--spacing-8);
+  font-size: var(--udexTypographyHeadingBoldSFontSize, 28px);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.sap-now-template .hero .hero-foreground p {
+  margin: 0;
+  font-size: var(--udexTypographyBodyMFontSize, 18px);
+  line-height: 1.5;
+}
+
+.sap-now-template .hero .hero-foreground p.btn-group {
+  margin-top: var(--spacing-20);
+}
+
+/* ---------- Agenda (accordion) ---------- */
+.sap-now-template .accordion.agenda .accordion-item-label {
+  gap: var(--spacing-8);
+  padding: var(--spacing-8) var(--spacing-16) var(--spacing-8) 0;
+  border-bottom-color: var(--sap-now-line);
+  color: var(--color-text);
+  font-size: var(--udexTypographyBodySFontSize, 16px);
+  font-weight: 500;
+}
+
+.sap-now-template .accordion.agenda .accordion-item-label::before {
+  flex-basis: 32px;
+  height: 32px;
+  background-color: var(--color-text);
+}
+
+.sap-now-template .accordion.agenda .accordion-item-body {
+  padding: var(--spacing-8) var(--spacing-16) var(--spacing-16) 40px;
+  border-bottom: 1px solid var(--sap-now-line);
+  color: var(--color-text);
+  font-size: var(--udexTypographyBodySFontSize, 16px);
+  line-height: 1.5;
+}
+
+.sap-now-template .accordion.agenda .accordion-item-body p {
+  max-width: none;
+  margin: 0;
+}
+
+/* ---------- Partner logo ---------- */
+.sap-now-template .sponsors .sponsors-logos {
+  grid-template-columns: repeat(auto-fill, 160px);
+  gap: var(--spacing-24);
+}
+
+.sap-now-template .sponsors .sponsors-logos li {
+  justify-content: flex-start;
+}
+
+.sap-now-template .sponsors .sponsors-logos img {
+  width: 160px;
+  height: 80px;
+}
+
+/* ---------- Columns: image + text rows ---------- */
+.sap-now-template main .columns {
+  --columns-gap: var(--spacing-32);
+
+  max-width: var(--grid-container-width);
+  margin-inline: auto;
+}
+
+.sap-now-template main .columns .row {
+  align-items: start;
+}
+
+.sap-now-template main .columns .col img {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.sap-now-template main .columns .col ul {
+  margin: 0;
+  padding-inline-start: var(--spacing-24);
+}
+
+.sap-now-template main .columns .col li {
+  margin: 0 0 var(--spacing-8);
+}
+
+.sap-now-template main .columns .col a:not(.btn) {
+  color: var(--color-link);
+}
+
+/* ---------- Tiles: every 3-column row (speakers, topics) ---------- */
+.sap-now-template main .columns:has(.col-3) {
+  --columns-gap: var(--spacing-48);
+}
+
+.sap-now-template main .columns.speaker {
+  --columns-gap: var(--spacing-40);
+}
+
+.sap-now-template main .columns .row:has(.col-3) {
+  align-items: stretch;
+}
+
+.sap-now-template main .columns .row:has(.col-3) .col {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  overflow: hidden;
+  padding-bottom: var(--spacing-24);
+  border: 1px solid var(--udexColorNeutralBlack, #000);
+  border-radius: 4px;
+  background-color: var(--sap-now-tile);
+  text-align: start;
+}
+
+.sap-now-template main .columns .row:has(.col-3) .col p:has(picture) {
+  margin: 0;
+}
+
+.sap-now-template main .columns .row:has(.col-3) .col img {
+  width: 100%;
+  height: 128px;
+  margin: 0;
+  border-radius: 0;
+  object-fit: cover;
+}
+
+.sap-now-template main .columns.speaker .row:has(.col-3) .col img {
+  height: 200px;
+}
+
+.sap-now-template main .columns .row:has(.col-3) .col h3 {
+  margin: var(--spacing-16) var(--spacing-16) 0;
+  color: var(--color-text);
+  font-size: var(--udexTypographyHeadingMediumXXXXSFontSize, 16px);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.sap-now-template main .columns .row:has(.col-3) .col p:not(:has(picture)) {
+  margin: 0 var(--spacing-16);
+  font-size: var(--udexTypographyBodySFontSize, 16px);
+  line-height: 1.5;
+}
+
+/* Tile link at the bottom of the tile, with a chevron */
+.sap-now-template main .columns .row:has(.col-3) .col p:last-child:has(a) {
+  margin-top: auto;
+  padding-top: var(--spacing-16);
+}
+
+.sap-now-template main .columns .row:has(.col-3) .col a:not(.btn) {
+  color: var(--color-link);
+  text-decoration: none;
+}
+
+.sap-now-template main .columns .row:has(.col-3) .col a:not(.btn)::after {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-start: var(--spacing-8);
+  border: solid currentcolor;
+  border-width: 2px 2px 0 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+
+.sap-now-template main .columns .row:has(.col-3) .col a:not(.btn):hover {
+  text-decoration: underline;
+}
+
+/* ---------- Tablet and desktop ---------- */
+@media (width >= 640px) {
+  .sap-now-template main h2 {
+    font-size: var(--udexTypographyHeadingBoldXSFontSize, 24px);
+  }
+
+  .sap-now-template main a.btn {
+    padding: var(--spacing-12) 14px;
+  }
+
+  .sap-now-template main p.btn-group {
+    flex-flow: row wrap;
+    justify-content: center;
+  }
+
+  .sap-now-template .hero .hero-foreground p.btn-group {
+    justify-content: flex-start;
+  }
+}
+
+@media (width >= 900px) {
+  .sap-now-template .hero .hero-background picture {
+    display: block;
+    inset: var(--spacing-40) calc((100% - var(--grid-container-width)) / 2) auto auto;
+    width: calc((var(--grid-container-width) - var(--spacing-32)) / 2);
+  }
+
+  .sap-now-template .hero .hero-background img {
+    height: auto;
+    object-fit: contain;
+  }
+
+  /* Text in the left half, graphic in the right half */
+  .sap-now-template .hero .hero-foreground {
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--spacing-32);
+    padding-bottom: var(--spacing-96);
+  }
+
+  .sap-now-template .hero .hero-foreground h1 {
+    font-size: var(--udexTypographyHeadingBoldXLFontSize, 40px);
+  }
+}
+
+@media (width >= 1280px) {
+  .sap-now-template .hero .hero-foreground h1 {
+    font-size: var(--udexTypographyDisplayBoldXSFontSize, 56px);
+  }
+}
