@@ -11,15 +11,24 @@ const titleCase = (id) => id
   .join(' ');
 
 /**
- * Reads the logo and Register button from the authored "header" page.
+ * Reads the logo, event name and Register button from the authored "header" page.
  * The logo falls back to text if the image is missing or failed to upload.
- * No event name is shown next to the logo (same header as the SAP event pages).
+ * The event name is a plain-text cell on the header page (e.g. "SAP NOW AI Tour Germany",
+ * as on sap.com). Header pages without one (e.g. HR Connect) show no name.
+ * Page metadata can't set or change any of these.
  */
 function readHeaderPage(content) {
   const img = content.querySelector('img');
   const logo = img && img.getAttribute('src') !== 'about:error' ? img : null;
   const register = content.querySelector('a.btn') || content.querySelector('strong a');
-  return { logo, homeUrl: img?.closest('a')?.href || HOME_URL, register };
+  const nameCell = [...content.querySelectorAll('p, div')]
+    .find((el) => !el.querySelector('a, img, picture, p, div') && el.textContent.trim());
+  return {
+    logo,
+    homeUrl: img?.closest('a')?.href || HOME_URL,
+    register,
+    siteLabel: nameCell?.textContent.trim() || '',
+  };
 }
 
 /**
@@ -107,12 +116,19 @@ function createMastheadItem({ href, label }) {
   return item;
 }
 
-function buildMasthead({ logo, homeUrl, register }, links) {
+function buildMasthead(data, links, eventRoot) {
+  const {
+    logo, homeUrl, register, siteLabel,
+  } = data;
   const shell = document.createElement('udex-masthead-shell');
   shell.setAttribute('home-url', homeUrl);
   if (logo) {
     shell.setAttribute('logo-url', logo.currentSrc || logo.src);
     shell.setAttribute('logo-alt', logo.alt || LOGO_TEXT);
+  }
+  if (siteLabel) {
+    shell.setAttribute('site-label', siteLabel);
+    shell.setAttribute('site-label-url', `${eventRoot}home`);
   }
 
   const items = links.map(createMastheadItem);
@@ -163,7 +179,8 @@ function buildMasthead({ logo, homeUrl, register }, links) {
 }
 
 /**
- * Event header: SAP logo, jump links, Register now.
+ * Event header: SAP logo, optional event name, jump links, Register now.
+ * Jump links come from sections with an id; pages without such sections get none.
  * Content comes from the "header" page in the event's own folder,
  * so it can't be swapped through page metadata.
  * @param {Element} el The <header> element
@@ -184,7 +201,7 @@ export default async function decorateEventHeader(el, eventRoot) {
 
   try {
     await loadUdex('udex-masthead');
-    const masthead = buildMasthead(data, links);
+    const masthead = buildMasthead(data, links, eventRoot);
     await customElements.whenDefined('udex-masthead-shell');
     plain.replaceWith(masthead);
   } catch (ex) {
