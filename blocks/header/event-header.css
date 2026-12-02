@@ -1,13 +1,25 @@
 /* Event header: logo, jump links, Register now. Lives inside the fixed <header>. */
+
+/* stylelint-disable custom-property-pattern -- UDEX token names */
+
+/* Event pages use the UDEX header height (60px, as on VEP) */
+:root:has(body.event-page) {
+  --header-height: 60px;
+}
+
+/* Plain header: shows first, stays if UDEX can't load, and is used from 1201 to 1279px wide
+   on pages with jump links (see below). Looks like the UDEX header: full width, grey,
+   same side margins (24 / 48 / 72 / 84px), 14px links with a blue line under the current one. */
 header .event-header {
+  --event-header-margin: 24px;
+
   display: flex;
   align-items: center;
   gap: var(--spacing-md);
   height: var(--header-height);
-  max-width: var(--grid-container-width);
-  margin: 0 auto;
-  padding: 0 var(--spacing-md);
+  padding: 0 var(--event-header-margin);
   box-sizing: border-box;
+  background-color: var(--udexColorGrey1, #f5f6f7);
 }
 
 header .event-header-brand {
@@ -29,29 +41,53 @@ header .event-header-brand {
 header .event-header-nav {
   display: none;
   flex: 1;
+  align-self: stretch;
 
   ul {
     display: flex;
     gap: var(--spacing-lg);
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    margin: 0;
   }
 
   a {
-    display: inline-block;
-    padding: var(--spacing-xs) 0;
-    border-bottom: var(--border-width-sm) solid transparent;
-    color: var(--color-text);
-    font-size: var(--font-size-sm);
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    color: var(--udexColorGrey9, #223548);
+    font-size: var(--udexTypographyBodyXSFontSize, 14px);
+    line-height: 1.1;
+    text-decoration: none;
   }
 
-  a:hover,
+  a:hover {
+    color: var(--udexColorBlue8, #0057d2);
+  }
+
   a[aria-current] {
-    border-bottom-color: var(--color-brand-primary);
-    color: var(--color-brand-primary);
+    color: var(--udexColorBlue9, #0040b0);
+  }
+
+  a[aria-current]::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 0.188rem;
+    background-color: var(--udexColorBlue8, #0057d2);
   }
 }
 
 header .event-header-actions {
-  margin-inline-start: auto;
+  margin: 0 0 0 auto;
 }
 
 /* UDEX masthead (Layer 3): replaces the plain bar once loaded.
@@ -60,8 +96,6 @@ header .event-header-actions {
 header:has(.event-masthead) {
   overflow: visible;
   max-height: none;
-
-  /* stylelint-disable-next-line custom-property-pattern -- UDEX token name */
   background-color: var(--udexColorGrey1, #f5f6f7);
 }
 
@@ -79,6 +113,22 @@ header .event-masthead udex-masthead-shell {
 
 header .event-masthead .event-masthead-register {
   white-space: nowrap;
+}
+
+/* Once the UDEX header is loaded the plain header is hidden, except from 1201 to 1279px on pages
+   with jump links: there the UDEX header would move the links into its menu, VEP keeps them */
+header:has(.event-masthead) .event-header {
+  display: none;
+}
+
+@media (1201px <= width < 1280px) {
+  header:has(.event-masthead) .event-header:has(.event-header-nav) {
+    display: flex;
+  }
+
+  header .event-header:has(.event-header-nav) ~ .event-masthead {
+    display: none;
+  }
 }
 
 /* Register now in the masthead's mobile layout (< 1280px): next to the menu button.
@@ -133,6 +183,12 @@ header .event-masthead .event-masthead-cta {
   }
 }
 
+@media (width >= 640px) {
+  header .event-header {
+    --event-header-margin: 48px;
+  }
+}
+
 @media (width >= 900px) {
   header .event-header-nav {
     display: block;
@@ -140,5 +196,17 @@ header .event-masthead .event-masthead-cta {
 
   header .event-header-actions {
     margin-inline-start: 0;
+  }
+}
+
+@media (width >= 980px) {
+  header .event-header {
+    --event-header-margin: 72px;
+  }
+}
+
+@media (width >= 1600px) {
+  header .event-header {
+    --event-header-margin: 84px;
   }
 }

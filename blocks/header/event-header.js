@@ -225,7 +225,10 @@ export default async function decorateEventHeader(el, eventRoot) {
     await loadUdex('udex-masthead');
     const masthead = buildMasthead(data, links, eventRoot);
     await customElements.whenDefined('udex-masthead-shell');
-    plain.replaceWith(masthead);
+    el.append(masthead);
+    // Pages with jump links keep the plain header for 1201–1279px wide, where the UDEX
+    // header would move the links into its menu (CSS picks which one shows)
+    if (!links.length) plain.remove();
   } catch (ex) {
     // Keep the plain header; log for diagnosis
     getConfig().log?.(ex, el);
