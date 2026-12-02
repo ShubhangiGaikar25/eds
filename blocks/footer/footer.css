@@ -93,6 +93,21 @@ footer .section-brand img {
   height: 32px;
 }
 
+/* Contact lines under the logo (VEP's English footer): country, phone, local numbers, contact */
+footer:has(.section-links) .section-brand p {
+  margin: var(--spacing-8) 0 0;
+  font-size: var(--udexTypographyBodyXSFontSize, 14px);
+}
+
+footer:has(.section-links) .section-brand p:has(img) {
+  margin: 0 0 var(--spacing-32);
+}
+
+footer:has(.section-links) .section-brand a[href^="tel:"] {
+  font-size: var(--udexTypographyBodyLFontSize, 20px);
+  font-weight: 500;
+}
+
 footer .section-links h2,
 footer .section-links h3 {
   margin: var(--spacing-32) 0 var(--spacing-20);

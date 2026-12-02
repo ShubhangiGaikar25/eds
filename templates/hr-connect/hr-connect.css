@@ -9,6 +9,19 @@
 
 /* stylelint-disable custom-property-pattern -- UDEX token names */
 
+/* Page width: content lines up with the header logo (same side margins as the UDEX masthead:
+   24px on phones, 48px from 640px, 72px from 980px, 84px from 1600px). Text is black, as on VEP. */
+.hr-connect-template {
+  --page-margin: 24px;
+  --grid-container-width: calc(100% - 2 * var(--page-margin));
+}
+
+.hr-connect-template main {
+  --color-text: var(--udexColorNeutralBlack, #000);
+
+  color: var(--color-text);
+}
+
 /* Buttons: UDEX blue, rounded (hero, intro, header Register now) */
 .hr-connect-template a.btn.btn-primary {
   padding: 12px 14px;
@@ -31,10 +44,36 @@
   padding-top: var(--spacing-48);
 }
 
+/* Pages without a hero (registration, thank-you and status pages): space under the header */
+.hr-connect-template main > .section:first-child:not(:has(.hero)) {
+  padding-top: var(--spacing-48);
+}
+
+/* Agenda: 80px below the intro's Register now button (64px + the paragraph's own 16px) */
+.hr-connect-template main > .section:has(.accordion.agenda) {
+  padding-top: var(--spacing-64);
+}
+
 /* Mobile first: 28px headings on phones, 44px from 640px (see the media query at the end) */
 .hr-connect-template main .default-content h1 {
   margin: 0 0 var(--spacing-24);
   font-size: var(--udexTypographyHeadingMediumSFontSize, 28px);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* Section headings (Event Agenda, Featured Speakers, Sponsors, SAP Event…): 24px, 40px from 640px */
+.hr-connect-template main .default-content h2 {
+  margin: 0 0 var(--spacing-24);
+  font-size: var(--udexTypographyHeadingMediumXSFontSize, 24px);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* Sub-headings (e.g. "Thank You For Registering") */
+.hr-connect-template main .default-content h3 {
+  margin: 0 0 var(--spacing-16);
+  font-size: var(--udexTypographyHeadingMediumXXSFontSize, 20px);
   font-weight: 500;
   line-height: 1.5;
 }
@@ -78,6 +117,40 @@
   margin-top: var(--spacing-20);
 }
 
+/* Location: navy band; the image in the right cell (VEP's line graphic) fills the band */
+.hr-connect-template .columns.location {
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.hr-connect-template .columns.location .col-1 {
+  position: relative;
+  z-index: 1;
+}
+
+.hr-connect-template .columns.location .col-2 {
+  position: absolute;
+  inset: 0;
+}
+
+.hr-connect-template .columns.location .col-2 picture,
+.hr-connect-template .columns.location .col-2 img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+  object-position: left top;
+}
+
+.hr-connect-template .columns.location h1,
+.hr-connect-template .columns.location h2 {
+  font-size: var(--udexTypographyHeadingMediumSFontSize, 28px);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
 /* Grey dividers above Featured Speakers and Sponsors (section ids from section-metadata) */
 .hr-connect-template main > .section:is(#speakers, #sponsors)::before {
   content: '';
@@ -89,8 +162,16 @@
 
 /* Tablet and desktop */
 @media (width >= 640px) {
+  .hr-connect-template {
+    --page-margin: 48px;
+  }
+
   .hr-connect-template .hero {
     --min-height: 330px;
+  }
+
+  .hr-connect-template main .default-content h2 {
+    font-size: var(--udexTypographyHeadingMediumXLFontSize, 40px);
   }
 
   .hr-connect-template main .default-content h1 {
@@ -103,5 +184,26 @@
 
   .hr-connect-template .hero .hero-foreground p {
     font-size: var(--font-size-h4);
+  }
+
+  .hr-connect-template .columns.location h1,
+  .hr-connect-template .columns.location h2 {
+    font-size: var(--udexTypographyHeadingMediumXXLFontSize, 44px);
+  }
+}
+
+@media (width >= 980px) {
+  .hr-connect-template {
+    --page-margin: 72px;
+  }
+
+  .hr-connect-template .columns.location {
+    min-height: 426px;
+  }
+}
+
+@media (width >= 1600px) {
+  .hr-connect-template {
+    --page-margin: 84px;
   }
 }

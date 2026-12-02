@@ -1,4 +1,4 @@
-import { getConfig, loadStyle } from '../../scripts/ak.js';
+import { getConfig, getMetadata, loadStyle } from '../../scripts/ak.js';
 import { loadFragment } from '../fragment/fragment.js';
 import loadUdex from '../../scripts/udex.js';
 
@@ -212,6 +212,9 @@ export default async function decorateEventHeader(el, eventRoot) {
   const content = await loadFragment(`${eventRoot}header`);
   placeSideNav(content);
   const data = readHeaderPage(content);
+  // Registration pages (page metadata "page-type: registration", like VEP's page types)
+  // show only the logo: no Register now on the registration form or its thank-you pages
+  if (getMetadata('page-type')?.toLowerCase() === 'registration') data.register = null;
   const links = readSections();
 
   await style;
