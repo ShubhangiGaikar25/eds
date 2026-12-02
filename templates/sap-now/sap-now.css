@@ -41,7 +41,7 @@
 .sap-now-template main a.btn {
   padding: var(--spacing-8) var(--spacing-12);
   border: 1px solid;
-  border-radius: 8px;
+  border-radius: var(--border-radius-md, 8px);
   font-size: var(--udexTypographyBodySFontSize, 16px);
   font-weight: 500;
   line-height: 1.1;
@@ -191,7 +191,7 @@
 }
 
 .sap-now-template .accordion.agenda .accordion-item-body {
-  padding: var(--spacing-8) var(--spacing-16) var(--spacing-16) 40px;
+  padding: var(--spacing-8) var(--spacing-16) var(--spacing-16) var(--spacing-40);
   border-bottom: 1px solid var(--sap-now-line);
   color: var(--color-text);
   font-size: var(--udexTypographyBodySFontSize, 16px);
@@ -233,7 +233,7 @@
 .sap-now-template main .columns .col img {
   width: 100%;
   height: auto;
-  border-radius: 8px;
+  border-radius: var(--border-radius-md, 8px);
 }
 
 .sap-now-template main .columns .col ul {
@@ -269,7 +269,7 @@
   overflow: hidden;
   padding-bottom: var(--spacing-24);
   border: 1px solid var(--udexColorNeutralBlack, #000);
-  border-radius: 4px;
+  border-radius: var(--border-radius-xs, 4px);
   background-color: var(--sap-now-tile);
   text-align: start;
 }

@@ -12,7 +12,7 @@
 /* Page width: content lines up with the header logo (same side margins as the UDEX masthead:
    24px on phones, 48px from 640px, 72px from 980px, 84px from 1600px). Text is black, as on VEP. */
 .hr-connect-template {
-  --page-margin: 24px;
+  --page-margin: var(--grid-margin-xs, 24px);
   --grid-container-width: calc(100% - 2 * var(--page-margin));
 }
 
@@ -24,11 +24,11 @@
 
 /* Buttons: UDEX blue, rounded (hero, intro, header Register now) */
 .hr-connect-template a.btn.btn-primary {
-  padding: 12px 14px;
+  padding: var(--spacing-12) 14px;
   border: 1px solid var(--udexColorBlue8, #0057d2);
-  border-radius: 8px;
+  border-radius: var(--border-radius-md, 8px);
   background-color: var(--udexColorBlue8, #0057d2);
-  color: #fff;
+  color: var(--udexColorNeutralWhite, #fff);
   font-size: var(--font-size-sm);
   font-weight: 500;
   line-height: 18px;
@@ -83,7 +83,7 @@
 }
 
 .hr-connect-template main .default-content ul {
-  padding-inline-start: 40px;
+  padding-inline-start: var(--spacing-40);
 }
 
 .hr-connect-template main .default-content li {
@@ -163,7 +163,7 @@
 /* Tablet and desktop */
 @media (width >= 640px) {
   .hr-connect-template {
-    --page-margin: 48px;
+    --page-margin: var(--grid-margin-sm, 48px);
   }
 
   .hr-connect-template .hero {
@@ -194,7 +194,7 @@
 
 @media (width >= 980px) {
   .hr-connect-template {
-    --page-margin: 72px;
+    --page-margin: var(--grid-margin-md, 72px);
   }
 
   .hr-connect-template .columns.location {
@@ -204,6 +204,6 @@
 
 @media (width >= 1600px) {
   .hr-connect-template {
-    --page-margin: 84px;
+    --page-margin: var(--grid-margin-xl, 84px);
   }
 }
