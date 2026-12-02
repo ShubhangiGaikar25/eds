@@ -60,11 +60,20 @@ function readSections() {
   });
 }
 
-/** Calls onChange(section) whenever a different section is in the middle of the viewport */
+/**
+ * Calls onChange(section) whenever a different section is in the middle of the viewport,
+ * and onChange(null) when none is (e.g. back at the hero), so no link stays marked
+ */
 function watchCurrentSection(links, onChange) {
   if (!links.length) return;
+  const inView = new Set();
   const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => { if (entry.isIntersecting) onChange(entry.target); });
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) inView.add(entry.target);
+      else inView.delete(entry.target);
+    });
+    const current = links.map(({ section }) => section).filter((s) => inView.has(s)).pop();
+    onChange(current || null);
   }, { rootMargin: '-45% 0px -50% 0px' });
   links.forEach(({ section }) => observer.observe(section));
 }

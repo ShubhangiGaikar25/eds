@@ -114,7 +114,7 @@
 /* Page layout with a side menu: menu in a left column, content to the right */
 @media (width >= 980px) {
   body.has-side-nav main {
-    --page-margin: 72px;
+    --page-margin: var(--grid-margin-md, 72px);
     --side-nav-width: calc((100% - 2 * var(--page-margin)) / 6);
     --grid-container-width: 100%;
 
@@ -167,6 +167,6 @@
 
 @media (width >= 1600px) {
   body.has-side-nav main {
-    --page-margin: 84px;
+    --page-margin: var(--grid-margin-xl, 84px);
   }
 }

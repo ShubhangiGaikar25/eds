@@ -9,7 +9,7 @@
   position: relative;
   overflow: hidden;
   aspect-ratio: 16 / 9;
-  border-radius: 8px;
+  border-radius: var(--border-radius-md, 8px);
   background-color: var(--udexColorNeutralBlack, #000);
 }
 
@@ -80,7 +80,7 @@
   height: 40px;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--border-radius-xs, 4px);
   background: none;
   color: inherit;
   cursor: pointer;
@@ -102,8 +102,8 @@
   position: absolute;
   bottom: 100%;
   right: 0;
-  padding: 4px 8px;
-  border-radius: 4px;
+  padding: var(--spacing-4, 4px) var(--spacing-8, 8px);
+  border-radius: var(--border-radius-xs, 4px);
   background-color: var(--udexColorGrey9, #223548);
   color: var(--udexColorNeutralWhite, #fff);
   font-size: var(--font-size-xs, 14px);

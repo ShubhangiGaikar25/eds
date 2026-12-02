@@ -11,7 +11,7 @@
    on pages with jump links (see below). Looks like the UDEX header: full width, grey,
    same side margins (24 / 48 / 72 / 84px), 14px links with a blue line under the current one. */
 header .event-header {
-  --event-header-margin: 24px;
+  --event-header-margin: var(--grid-margin-xs, 24px);
 
   display: flex;
   align-items: center;
@@ -140,7 +140,7 @@ header .event-masthead .event-masthead-cta {
 
 @media (width < 1280px) {
   header .event-masthead {
-    --masthead-padding: 72px;
+    --masthead-padding: var(--grid-margin-md, 72px);
     --cta-width: 123px;
   }
 
@@ -167,13 +167,13 @@ header .event-masthead .event-masthead-cta {
 
 @media (width < 980px) {
   header .event-masthead {
-    --masthead-padding: 48px;
+    --masthead-padding: var(--grid-margin-sm, 48px);
   }
 }
 
 @media (width < 640px) {
   header .event-masthead {
-    --masthead-padding: 24px;
+    --masthead-padding: var(--grid-margin-xs, 24px);
     --cta-width: 107px;
   }
 
@@ -185,7 +185,7 @@ header .event-masthead .event-masthead-cta {
 
 @media (width >= 640px) {
   header .event-header {
-    --event-header-margin: 48px;
+    --event-header-margin: var(--grid-margin-sm, 48px);
   }
 }
 
@@ -201,12 +201,12 @@ header .event-masthead .event-masthead-cta {
 
 @media (width >= 980px) {
   header .event-header {
-    --event-header-margin: 72px;
+    --event-header-margin: var(--grid-margin-md, 72px);
   }
 }
 
 @media (width >= 1600px) {
   header .event-header {
-    --event-header-margin: 84px;
+    --event-header-margin: var(--grid-margin-xl, 84px);
   }
 }

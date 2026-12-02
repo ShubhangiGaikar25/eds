@@ -1,3 +1,5 @@
+/* stylelint-disable custom-property-pattern -- UDEX token names */
+
 footer {
   a {
     text-decoration: none;
@@ -5,8 +7,8 @@ footer {
 
   .footer-content {
     max-width: var(--grid-container-width);
-    margin: 48px auto;
-    font-size: 14px;
+    margin: var(--spacing-48) auto;
+    font-size: var(--udexTypographyBodyXSFontSize, 14px);
   }
 
   .section-legal ul {
@@ -35,7 +37,7 @@ footer {
       display: flex;
       justify-content: end;
       gap: var(--spacing-xl);
-      margin-bottom: 24px;
+      margin-bottom: var(--spacing-24);
 
       ul {
         display: flex;
@@ -60,7 +62,6 @@ footer {
    Used when the footer page has link columns (headings + lists): logo, 4 link columns,
    copyright, social icons, back-to-top. The rating band sits above it. */
 
-/* stylelint-disable custom-property-pattern -- UDEX token names */
 footer .section-rating {
   background-color: var(--udexColorGrey1, #f5f6f7);
 }
@@ -75,7 +76,7 @@ footer:has(.section-links) .footer-content {
   max-width: none;
   margin: 0;
   padding: var(--spacing-48) var(--spacing-24) var(--spacing-40);
-  font-size: 15px;
+  font-size: var(--udexTypographyNavigationRegularLFontSize, 15px);
   line-height: 1.4;
 }
 
@@ -154,7 +155,7 @@ footer:has(.section-links) .section-social a {
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 4px;
+  border-radius: var(--border-radius-xs, 4px);
   background-color: var(--udexColorNeutralWhite, #fff);
   color: var(--udexColorGrey9, #223548);
 }
@@ -185,7 +186,7 @@ footer .footer-top svg {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     column-gap: var(--spacing-16);
-    padding: 72px 72px var(--spacing-48);
+    padding: var(--grid-margin-md, 72px) var(--grid-margin-md, 72px) var(--spacing-48);
   }
 
   footer:has(.section-links) .section-brand {
@@ -223,6 +224,6 @@ footer .footer-top svg {
 
 @media (width >= 1600px) {
   footer:has(.section-links) .footer-content {
-    padding-inline: 84px;
+    padding-inline: var(--grid-margin-xl, 84px);
   }
 }
