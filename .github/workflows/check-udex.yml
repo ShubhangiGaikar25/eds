@@ -1,42 +1,79 @@
-name: Check UDEX Design Token Updates
+name: Check UDEX updates
 
+# Every Monday (and on demand): look for a new UDEX version. If there is one, rebuild
+# UDEX and open a pull request for review. Never pushes to the base branch itself.
 on:
   schedule:
-    - cron: '0 9 * * 1' # Every Monday at 9:00 UTC
-  workflow_dispatch:     # Allow manual trigger
+    - cron: '0 9 * * 1' # Mondays 09:00 UTC
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Branch to check and to open the pull request against
+        default: exercise-demo
+
+env:
+  BASE_BRANCH: ${{ inputs.base || 'exercise-demo' }}
+
+permissions:
+  contents: write # push the udex-vX.Y.Z branch
+  pull-requests: write # open the pull request
+
+concurrency:
+  group: check-udex
+  cancel-in-progress: false
 
 jobs:
   check-udex:
-    name: Check for UDEX token changes
+    name: Look for a new UDEX version
     runs-on: ubuntu-latest
-    permissions:
-      contents: write    # needed to push files
-      pull-requests: write # needed to create PRs
-
     steps:
-      - name: Checkout repository
+      - name: Check out the base branch
         uses: actions/checkout@v4
         with:
-          token: ${{ secrets.UDEX_GITHUB_TOKEN }}
+          ref: ${{ env.BASE_BRANCH }}
 
-      - name: Setup Node.js
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - name: Run UDEX token check
-        id: check
+      - name: Look for a new version, rebuild and compare tokens
+        id: udex
         env:
-          GITHUB_TOKEN: ${{ secrets.UDEX_GITHUB_TOKEN }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-        run: node scripts/check-udex-updates.js
-        continue-on-error: true
+          UDEX_REPORT: ${{ runner.temp }}/udex-update-report.md
+        run: node tools/udex/check-updates.mjs
 
-      - name: Commit downloaded UDEX files if changes found
-        if: steps.check.outputs.changes == 'true'
+      - name: Open a pull request for review
+        if: steps.udex.outputs.changes == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: udex-${{ steps.udex.outputs.new_version }}
+          NEW_VERSION: ${{ steps.udex.outputs.new_version }}
+          OLD_VERSION: ${{ steps.udex.outputs.old_version }}
+          REMOVED_IN_USE: ${{ steps.udex.outputs.removed_in_use }}
+          REPORT: ${{ runner.temp }}/udex-update-report.md
         run: |
-          git config user.name "UDEX Token Monitor"
-          git config user.email "udex-monitor@noreply.github.com"
-          git add styles/udex/ styles/fonts/udex/ head.html udex-tokens-snapshot.json udex-version.json
-          git commit -m "chore: update UDEX bundles to ${{ steps.check.outputs.new_version }}"
-          git push origin HEAD:udex-${{ env.NEW_VERSION }}
+          if git ls-remote --exit-code --heads origin "$BRANCH" > /dev/null; then
+            echo "Branch $BRANCH already exists, so a pull request for $NEW_VERSION is already open. Nothing to do."
+            exit 0
+          fi
+          TITLE="UDEX $NEW_VERSION (from $OLD_VERSION)"
+          if [ "$REMOVED_IN_USE" != "0" ]; then TITLE="$TITLE: needs fixes before merging"; fi
+
+          git config user.name "UDEX update check"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add tools/udex/package.json tools/udex/package-lock.json scripts/vendor/udex styles/udex \
+            styles/fonts/udex scripts/udex.js head.html udex-version.json udex-tokens-snapshot.json
+          git commit -m "chore: update UDEX to $NEW_VERSION"
+          git push origin "$BRANCH"
+          gh pr create --base "$BASE_BRANCH" --head "$BRANCH" --title "$TITLE" --body-file "$REPORT"
+
+      - name: Summary
+        if: always()
+        run: |
+          if [ "${{ steps.udex.outputs.changes }}" = "true" ]; then
+            cat "${{ runner.temp }}/udex-update-report.md" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "UDEX is up to date (or the matching packages aren't published yet)." >> "$GITHUB_STEP_SUMMARY"
+          fi
