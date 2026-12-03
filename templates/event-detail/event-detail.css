@@ -117,7 +117,7 @@
   line-height: 1.1;
 }
 
-.event-detail-template main > .section:nth-child(2) p {
+.event-detail-template main > .section:nth-child(2) .default-content p {
   margin: 0 0 var(--spacing-20);
   font-size: var(--font-size-sm);
   line-height: 1.5;
