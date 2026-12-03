@@ -150,12 +150,18 @@ header .event-masthead .event-masthead-cta {
     top: 50%;
     right: calc(var(--masthead-padding) + 32px + var(--spacing-lg));
     z-index: 102;
+    margin: 0;
     transform: translateY(-50%);
     white-space: nowrap;
   }
 
   header .event-masthead.is-menu-open .event-masthead-cta {
     display: none;
+  }
+
+  /* Events without jump links have no menu button: Register now sits at the right margin */
+  header .event-masthead:not(:has(udex-masthead-mobile-menu)) .event-masthead-cta {
+    right: var(--masthead-padding);
   }
 
   /* With Register now in the bar, long event names wrap and shorten instead of

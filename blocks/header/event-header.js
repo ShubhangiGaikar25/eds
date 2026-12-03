@@ -160,7 +160,10 @@ function buildMasthead(data, links, eventRoot) {
   const items = links.map(createMastheadItem);
   shell.append(...items);
 
-  if (links.length || register) {
+  // Only events with jump links get the mobile menu. Without them (e.g. mid-size) the menu
+  // would hold nothing but Register now, which already shows in the bar, so the phone
+  // header keeps just the logo and the button, as on VEP.
+  if (links.length) {
     const mobileMenu = document.createElement('udex-masthead-mobile-menu');
     mobileMenu.slot = 'mobileMenu';
     mobileMenu.append(...links.map(createMastheadItem));

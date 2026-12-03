@@ -36,6 +36,13 @@
   line-height: 18px;
 }
 
+/* Header Register now on phones: 40px high, as on VEP's mid-size page */
+@media (width < 640px) {
+  .mid-size-template header .event-masthead .event-masthead-cta {
+    padding: 10px 9px;
+  }
+}
+
 .mid-size-template a.btn.btn-primary:hover {
   border-color: var(--udexColorBlue9, #0040b0);
   background-color: var(--udexColorBlue9, #0040b0);
