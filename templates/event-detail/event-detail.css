@@ -1,0 +1,231 @@
+/*
+ * Event Detail template (matches the sap.com event detail pages: in-person, online live
+ * and online on demand). Loaded on pages with "template: event-detail" in their metadata
+ * (the body gets the class "event-detail-template").
+ *
+ * The page has three sections, in this order:
+ *   1. Event info: title, date and location lines with icons, Register here
+ *   2. Event Overview: description and a Table (details)
+ *   3. Take Action: a list of links with icons (E-mail, Event website…)
+ * Like sap.com, sections 2 and 3 sit side by side from 1280px and stack below that.
+ * Spacing follows sap.com's three ranges: below 640px, 640–1279px and from 1280px.
+ */
+
+/* stylelint-disable custom-property-pattern -- UDEX token names */
+
+.event-detail-template {
+  --page-margin: var(--grid-margin-xs, 24px);
+  --grid-container-width: 100%;
+
+  /* Space above the title, and above and below the divider */
+  --event-space: var(--spacing-40);
+
+  /* Title to date line, and location line to Register here */
+  --event-title-gap: var(--spacing-24);
+  --event-button-gap: var(--spacing-24);
+
+  /* Space between the last paragraph and the details table (it merges with the
+     paragraph's own 20px margin, so 20px means "no extra space") */
+  --event-table-gap: var(--spacing-20);
+
+  /* Space above Take Action when it sits under the overview */
+  --event-actions-gap: calc(var(--spacing-40) + var(--spacing-2));
+}
+
+.event-detail-template main {
+  padding: 0 var(--page-margin) calc(var(--spacing-96) + var(--spacing-24));
+  color: var(--udexColorGrey9, #223548);
+}
+
+/* Section 1: event info, with the grey divider under it */
+.event-detail-template main > .section:first-child {
+  padding: var(--event-space) 0;
+  border-bottom: 1px solid var(--udexColorGrey3, #d5dadd);
+}
+
+.event-detail-template main > .section:first-child h1 {
+  margin: 0 0 var(--event-title-gap);
+  color: var(--udexColorNeutralBlack, #000);
+  font-size: var(--udexTypographyHeadingMediumXSFontSize, 24px);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.event-detail-template main > .section:first-child p {
+  margin: 0;
+}
+
+/* Date and location lines: 18px icon, then the text */
+.event-detail-template main > .section:first-child p:has(> .icon) {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+  font-size: 15px;
+  line-height: 24px;
+}
+
+.event-detail-template main > .section:first-child p:has(> .icon) + p:has(> .icon) {
+  margin-top: var(--spacing-12);
+}
+
+.event-detail-template main > .section:first-child p > .icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--udexColorGrey4, #a9b4be);
+}
+
+.event-detail-template main > .section:first-child p > .icon-video {
+  color: var(--udexColorGrey9, #223548);
+}
+
+.event-detail-template main > .section:first-child p:has(a.btn) {
+  margin-top: var(--event-button-gap);
+}
+
+/* Register here: UDEX blue, rounded */
+.event-detail-template main a.btn.btn-primary {
+  margin: 0;
+  padding: var(--spacing-12) 14px;
+  border: 1px solid var(--udexColorBlue8, #0057d2);
+  border-radius: var(--border-radius-md, 8px);
+  background-color: var(--udexColorBlue8, #0057d2);
+  color: var(--udexColorNeutralWhite, #fff);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.event-detail-template main a.btn.btn-primary:hover {
+  border-color: var(--udexColorBlue9, #0040b0);
+  background-color: var(--udexColorBlue9, #0040b0);
+}
+
+/* Sections 2 and 3: Event Overview and Take Action */
+.event-detail-template main > .section:nth-child(2) {
+  padding-top: var(--event-space);
+}
+
+.event-detail-template main > .section:nth-child(3) {
+  padding-top: var(--event-actions-gap);
+}
+
+.event-detail-template main > .section:is(:nth-child(2), :nth-child(3)) h2 {
+  margin: 0 0 var(--spacing-20);
+  font-size: var(--udexTypographyHeadingMediumXXSFontSize, 20px);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.event-detail-template main > .section:nth-child(2) p {
+  margin: 0 0 var(--spacing-20);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+.event-detail-template main > .section:nth-child(2) .table.details {
+  margin-top: var(--event-table-gap);
+}
+
+/* Take Action: links with a 16px icon, no bullets */
+.event-detail-template main > .section:nth-child(3) ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event-detail-template main > .section:nth-child(3) li {
+  display: flex;
+  margin: 0;
+  padding: var(--spacing-12) 0;
+  line-height: 1.5;
+}
+
+.event-detail-template main > .section:nth-child(3) li a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-4);
+  min-height: 25px;
+  color: var(--udexColorBlue8, #0057d2);
+  font-size: var(--font-size-sm);
+  text-decoration: none;
+}
+
+.event-detail-template main > .section:nth-child(3) li a:hover {
+  text-decoration: underline;
+}
+
+.event-detail-template main > .section:nth-child(3) li a .icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--udexColorBlue7, #0070f2);
+}
+
+/* 640–1279px: bigger title, smaller Register here, more space around it (as on sap.com) */
+@media (width >= 640px) {
+  .event-detail-template {
+    --page-margin: var(--grid-margin-sm, 48px);
+    --event-title-gap: var(--spacing-20);
+    --event-button-gap: var(--spacing-32);
+    --event-table-gap: calc(var(--spacing-32) + 1px);
+    --event-actions-gap: calc(var(--spacing-32) + var(--spacing-2));
+  }
+
+  .event-detail-template main > .section:first-child h1 {
+    font-size: var(--udexTypographyHeadingMediumSFontSize, 28px);
+  }
+
+  .event-detail-template main > .section:first-child a.btn.btn-primary {
+    padding: var(--spacing-8) 9px;
+  }
+}
+
+@media (width >= 980px) {
+  .event-detail-template {
+    --page-margin: var(--grid-margin-md, 72px);
+  }
+}
+
+/* From 1280px: Event Overview (3/4) and Take Action (1/4) side by side, 48px apart */
+@media (width >= 1280px) {
+  .event-detail-template {
+    --event-space: var(--spacing-32);
+    --event-title-gap: var(--spacing-24);
+    --event-button-gap: var(--spacing-24);
+  }
+
+  .event-detail-template main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) calc(25% - 36px);
+    column-gap: var(--spacing-48);
+    align-items: start;
+  }
+
+  .event-detail-template main > .section {
+    grid-column: 1 / -1;
+  }
+
+  .event-detail-template main > .section:nth-child(2) {
+    grid-column: 1;
+  }
+
+  .event-detail-template main > .section:nth-child(3) {
+    grid-column: 2;
+    padding-top: var(--event-space);
+  }
+
+  .event-detail-template main > .section:first-child h1 {
+    font-size: var(--udexTypographyHeadingMediumXSFontSize, 24px);
+  }
+
+  .event-detail-template main > .section:first-child a.btn.btn-primary {
+    padding: var(--spacing-12) 14px;
+  }
+}
+
+@media (width >= 1600px) {
+  .event-detail-template {
+    --page-margin: var(--grid-margin-xl, 84px);
+  }
+}
