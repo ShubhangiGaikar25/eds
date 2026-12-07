@@ -1,0 +1,4 @@
+/* Library Metadata is only read by the DA library panel; never shown on the page */
+.library-metadata {
+  display: none;
+}
