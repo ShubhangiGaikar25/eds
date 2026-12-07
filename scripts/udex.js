@@ -2,7 +2,7 @@ import { getConfig } from './ak.js';
 
 // Pre-built UDEX web components, served from this site (no npm, no CDN at runtime).
 // Rebuild with tools/udex (see its README) and update the version here.
-const UDEX_VERSION = 'v2.64.0';
+const UDEX_VERSION = 'v2.63.1';
 
 let ready;
 
