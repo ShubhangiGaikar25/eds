@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Weekly UDEX update check.
- * Run by .github/workflows/check-udex.yml (every Monday, or with "Run workflow"),
+ * Run by .github/workflows/check-udex.yml (every Wednesday, or with "Run workflow"),
  * or by hand from the repo root:  node tools/udex/check-updates.mjs
  *
  * What it does:
