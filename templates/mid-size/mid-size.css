@@ -1,0 +1,321 @@
+/*
+ * Mid-size template styles (matches the SAP VEP "mid-size-template").
+ * Loaded automatically on pages with "template: mid-size" in their metadata
+ * (the body gets the class "mid-size-template"), so blocks stay unchanged elsewhere.
+ *
+ * Same base as HR Connect (page margins, black text, UDEX buttons, registration pages).
+ * The home page differs: a navy hero with the text on the left and the image on the right,
+ * two text and image rows, a video row, round speaker photos and the agenda.
+ * As on VEP, the layout switches to two columns at 768px, and headings grow at 768px
+ * and 1201px. Side margins follow the UDEX header, so the content lines up with the logo.
+ */
+
+/* stylelint-disable custom-property-pattern -- UDEX token names */
+
+/* Page width: 24px side margins on phones, 48px from 640px, 72px from 980px, 84px from 1600px */
+.mid-size-template {
+  --page-margin: var(--grid-margin-xs, 24px);
+  --grid-container-width: calc(100% - 2 * var(--page-margin));
+}
+
+.mid-size-template main {
+  --color-text: var(--udexColorNeutralBlack, #000);
+
+  color: var(--color-text);
+}
+
+/* Buttons: UDEX blue, rounded (hero, rows, header Register now) */
+.mid-size-template a.btn.btn-primary {
+  padding: var(--spacing-12) 14px;
+  border: 1px solid var(--udexColorBlue8, #0057d2);
+  border-radius: var(--border-radius-md, 8px);
+  background-color: var(--udexColorBlue8, #0057d2);
+  color: var(--udexColorNeutralWhite, #fff);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  line-height: 18px;
+}
+
+/* Header Register now on phones: 40px high, as on VEP's mid-size page */
+@media (width < 640px) {
+  .mid-size-template header .event-masthead .event-masthead-cta {
+    padding: 10px 9px;
+  }
+}
+
+.mid-size-template a.btn.btn-primary:hover {
+  border-color: var(--udexColorBlue9, #0040b0);
+  background-color: var(--udexColorBlue9, #0040b0);
+}
+
+/* Space between sections (VEP: 40px under the hero on phones, 64px between the others).
+   The empty section at the end of every page gets none, so the footer follows the agenda. */
+.mid-size-template main > .section:has(.hero) + .section:not(:empty) {
+  padding-top: var(--spacing-40);
+}
+
+.mid-size-template main > .section:not(:has(.hero)) + .section:not(:empty) {
+  padding-top: var(--spacing-64);
+}
+
+/* Agenda: 80px under the speakers on phones, 96px from 768px */
+.mid-size-template main > .section + .section:has(.accordion.agenda) {
+  padding-top: calc(var(--spacing-40) * 2);
+}
+
+/* Pages without a hero (registration, thank-you and status pages): space under the header */
+.mid-size-template main > .section:first-child:not(:has(.hero)) {
+  padding-top: var(--spacing-48);
+}
+
+/* Headings: 28 / 24 / 18px on phones; bigger from 768px and 1201px (media queries at the end) */
+.mid-size-template main .default-content h1 {
+  margin: 0 0 var(--spacing-24);
+  font-size: var(--udexTypographyHeadingMediumSFontSize, 28px);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.mid-size-template main .default-content h2 {
+  margin: 0 0 var(--spacing-24);
+  font-size: var(--udexTypographyHeadingMediumXSFontSize, 24px);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.mid-size-template main h3 {
+  margin: 0 0 var(--spacing-16);
+  font-size: var(--udexTypographyHeadingMediumXXXSFontSize, 18px);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.mid-size-template main .default-content p,
+.mid-size-template main .columns p {
+  line-height: 1.5;
+}
+
+/* Hero: navy band, 96px above and below the text; the image shows from 768px */
+.mid-size-template .hero {
+  --min-height: auto;
+
+  background-color: var(--udexColorBlue10, #002a86);
+}
+
+.mid-size-template .hero .hero-foreground {
+  display: block;
+  max-width: var(--grid-container-width);
+  margin: 0 auto;
+  padding: var(--spacing-96) 0;
+  background: none;
+}
+
+.mid-size-template .hero .hero-foreground .fg-text {
+  width: auto;
+  margin: 0;
+}
+
+.mid-size-template .hero .hero-foreground > div:not(.fg-text) {
+  display: none;
+}
+
+.mid-size-template .hero .hero-foreground h1 {
+  margin: 0 0 var(--spacing-16);
+  font-size: var(--udexTypographyHeadingMediumSFontSize, 28px);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.mid-size-template .hero .hero-foreground p {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+.mid-size-template .hero .hero-foreground p:has(a.btn) {
+  margin-top: calc(var(--spacing-32) + var(--spacing-4));
+}
+
+.mid-size-template .hero .hero-foreground img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+/* Text and image rows, and the video row: one column on phones, the text first */
+.mid-size-template .columns:not(.speaker) {
+  --columns-gap: var(--spacing-64);
+
+  max-width: var(--grid-container-width);
+  margin: 0 auto;
+}
+
+.mid-size-template .columns:not(.speaker) .row {
+  align-items: start;
+}
+
+.mid-size-template .columns:not(.speaker) p:has(a.btn) {
+  margin-top: calc(var(--spacing-16) + var(--spacing-20));
+}
+
+.mid-size-template .columns:not(.speaker) .col img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+/* Video: square corners and no share bar, as on VEP's mid-size page */
+.mid-size-template .video .video-frame {
+  border-radius: 0;
+}
+
+.mid-size-template .video .video-actions {
+  display: none;
+}
+
+/* Speakers: round 160px photos, centred name, job title and company */
+.mid-size-template .columns.speaker {
+  --columns-gap: var(--spacing-24);
+}
+
+.mid-size-template .columns.speaker > .row {
+  row-gap: var(--spacing-64);
+}
+
+.mid-size-template .columns.speaker img {
+  width: 160px;
+  height: 160px;
+  margin: 0 auto var(--spacing-24);
+}
+
+.mid-size-template .columns.speaker h3 {
+  margin: 0 0 var(--spacing-16);
+}
+
+.mid-size-template .columns.speaker p {
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+.mid-size-template .columns.speaker h3 + p {
+  margin-top: 0;
+}
+
+.mid-size-template .columns.speaker p + p {
+  margin-top: var(--spacing-16);
+}
+
+/* Agenda: the first session row sits right under the heading */
+.mid-size-template main > .section:has(.accordion.agenda) .default-content h2 {
+  margin-bottom: 0;
+}
+
+/* Tablet: margins follow the UDEX header (48px from 640px) */
+@media (width >= 640px) {
+  .mid-size-template {
+    --page-margin: var(--grid-margin-sm, 48px);
+  }
+}
+
+/* From 768px: two columns. Text in one half; the image or video takes 5/6 of the other half,
+   on the outer side (VEP: 648px text, 108px gap, 540px image at 1440px) */
+@media (width >= 768px) {
+  .mid-size-template main .default-content h1,
+  .mid-size-template .hero .hero-foreground h1 {
+    font-size: var(--udexTypographyHeadingMediumMFontSize, 32px);
+  }
+
+  .mid-size-template main .default-content h2 {
+    font-size: var(--udexTypographyHeadingMediumSFontSize, 28px);
+  }
+
+  .mid-size-template main h3 {
+    font-size: var(--udexTypographyHeadingMediumXXSFontSize, 20px);
+  }
+
+  .mid-size-template .hero .hero-foreground {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+
+  .mid-size-template .hero .hero-foreground > div:not(.fg-text) {
+    display: block;
+    justify-self: end;
+    width: calc(100% * 5 / 6);
+  }
+
+  .mid-size-template .hero .hero-foreground h1 {
+    margin-bottom: var(--spacing-20);
+  }
+
+  .mid-size-template .hero .hero-foreground p {
+    font-size: var(--font-size-h4);
+  }
+
+  .mid-size-template .hero .hero-foreground p:has(a.btn) {
+    margin-top: var(--spacing-40);
+  }
+
+  .mid-size-template .columns:not(.speaker) .row {
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+
+  .mid-size-template .columns:not(.speaker) .col:has(picture, .video) {
+    width: calc(100% * 5 / 6);
+  }
+
+  .mid-size-template .columns:not(.speaker) .col-2:has(picture, .video) {
+    justify-self: end;
+  }
+
+  /* Text next to an image starts 16px lower, next to a video 24px lower, as on VEP */
+  .mid-size-template .columns:not(.speaker) .col-1:not(:has(picture, .video)) {
+    padding-top: var(--spacing-16);
+  }
+
+  .mid-size-template .columns:not(.speaker) .col:has(.video) + .col {
+    padding-top: var(--spacing-24);
+  }
+
+  .mid-size-template main > .section:has(.hero) + .section:not(:empty) {
+    padding-top: var(--spacing-56);
+  }
+
+  .mid-size-template main > .section:not(:has(.hero)) + .section:not(:empty) {
+    padding-top: calc(var(--spacing-40) * 2);
+  }
+
+  .mid-size-template main > .section + .section:has(.accordion.agenda) {
+    padding-top: var(--spacing-96);
+  }
+}
+
+@media (width >= 980px) {
+  .mid-size-template {
+    --page-margin: var(--grid-margin-md, 72px);
+  }
+}
+
+/* From 1201px: VEP's large headings */
+@media (width >= 1201px) {
+  .mid-size-template main .default-content h1,
+  .mid-size-template .hero .hero-foreground h1 {
+    font-size: var(--udexTypographyHeadingMediumXXLFontSize, 44px);
+  }
+
+  .mid-size-template main .default-content h2 {
+    font-size: var(--udexTypographyHeadingMediumXLFontSize, 40px);
+  }
+}
+
+@media (width >= 1600px) {
+  .mid-size-template {
+    --page-margin: var(--grid-margin-xl, 84px);
+  }
+}

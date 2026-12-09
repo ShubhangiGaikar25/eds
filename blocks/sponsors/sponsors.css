@@ -1,0 +1,65 @@
+/* Sponsors: tier label, plain logo grid, divider between tiers (matches SAP VEP). */
+.sponsors {
+  max-width: var(--grid-container-width);
+  margin: 0 auto;
+}
+
+.sponsors .sponsors-tier + .sponsors-tier {
+  margin-top: var(--spacing-48);
+  padding-top: var(--spacing-48);
+  border-top: 1px solid var(--sapTile_SeparatorColor, #d5dadd);
+}
+
+.sponsors .sponsors-tier-title {
+  margin: 0 0 calc(var(--spacing-20) + var(--spacing-24));
+  font-size: var(--font-size-h4);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+/* Logos: 1 column on mobile; 4 per row from tablet up (Gold: 3, larger) */
+.sponsors .sponsors-logos {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-48) var(--spacing-24);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sponsors .sponsors-logos li {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+}
+
+.sponsors .sponsors-logos picture,
+.sponsors .sponsors-logos a {
+  display: contents;
+}
+
+.sponsors .sponsors-logos img {
+  width: 100%;
+  max-width: 310px;
+  height: 175px;
+  object-fit: contain;
+}
+
+@media (width >= 600px) {
+  .sponsors .sponsors-logos {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .sponsors .sponsors-tier-gold .sponsors-logos {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .sponsors .sponsors-logos li {
+    justify-content: flex-start;
+  }
+
+  .sponsors .sponsors-tier-gold .sponsors-logos li {
+    justify-content: center;
+  }
+}

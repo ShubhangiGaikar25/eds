@@ -1,0 +1,172 @@
+/* Event side menu (sap.com event pages): bar + drop-down below 980px, left column from 980px.
+   Colours follow the page (light or dark template); the template can override them. */
+
+/* stylelint-disable custom-property-pattern -- UDEX token names */
+.side-nav {
+  --side-nav-line: var(--sap-now-line, var(--udexColorGrey3, #d5dadd));
+  --side-nav-link: var(--side-nav-link-color, var(--color-link, #0057d2));
+
+  position: relative;
+  font-size: var(--udexTypographyBodySFontSize, 16px);
+}
+
+.side-nav svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.side-nav .side-nav-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-16);
+  width: 100%;
+  padding: var(--spacing-12) var(--spacing-16);
+  border: 0;
+  border-bottom: 1px solid var(--side-nav-line);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.side-nav .side-nav-toggle-text {
+  display: grid;
+  gap: var(--spacing-4);
+}
+
+.side-nav .side-nav-toggle-title {
+  font-size: var(--udexTypographyBodyMFontSize, 18px);
+  font-weight: 500;
+}
+
+.side-nav .side-nav-toggle-current {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+}
+
+.side-nav .side-nav-chevron {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.2s ease;
+}
+
+.side-nav.is-open .side-nav-chevron {
+  transform: rotate(180deg);
+}
+
+.side-nav .side-nav-title {
+  display: none;
+}
+
+/* Drop-down panel under the bar */
+.side-nav .side-nav-panel {
+  position: absolute;
+  inset: 100% 0 auto;
+  z-index: 20;
+  display: none;
+  padding: var(--spacing-16);
+  border-bottom: 1px solid var(--side-nav-line);
+  background-color: var(--side-nav-background, var(--color-background, #fff));
+}
+
+.side-nav.is-open .side-nav-panel {
+  display: block;
+}
+
+.side-nav .side-nav-links {
+  margin: 0;
+  padding: 0 0 var(--spacing-16);
+  border-bottom: 1px solid var(--side-nav-line);
+  list-style: none;
+}
+
+.side-nav .side-nav-links li {
+  margin: 0;
+}
+
+.side-nav .side-nav-links a {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+  padding: 9px var(--spacing-16);
+  color: var(--side-nav-link);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.side-nav .side-nav-links a:hover {
+  text-decoration: underline;
+}
+
+.side-nav .side-nav-cta {
+  margin: var(--spacing-24) 0 0;
+}
+
+.side-nav .side-nav-cta a.btn {
+  display: block;
+  text-align: center;
+}
+
+/* Page layout with a side menu: menu in a left column, content to the right */
+@media (width >= 980px) {
+  body.has-side-nav main {
+    --page-margin: var(--grid-margin-md, 72px);
+    --side-nav-width: calc((100% - 2 * var(--page-margin)) / 6);
+    --grid-container-width: 100%;
+
+    position: relative;
+    padding-inline: calc(var(--page-margin) + var(--side-nav-width) + var(--spacing-48)) var(--page-margin);
+  }
+
+  body.has-side-nav main > .event-side-nav {
+    position: absolute;
+    inset: 0 auto 0 var(--page-margin);
+    width: var(--side-nav-width);
+    padding-top: var(--spacing-40);
+  }
+
+  .event-side-nav .side-nav {
+    position: sticky;
+    top: calc(var(--header-height) + var(--spacing-40));
+  }
+
+  .side-nav .side-nav-toggle {
+    display: none;
+  }
+
+  .side-nav .side-nav-title {
+    display: block;
+    margin: 0;
+    padding-bottom: var(--spacing-24);
+    border-bottom: 1px solid var(--side-nav-line);
+    font-size: var(--udexTypographyHeadingMediumXXSFontSize, 20px);
+    font-weight: 500;
+    line-height: 1.1;
+  }
+
+  .side-nav .side-nav-panel {
+    position: static;
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .side-nav .side-nav-links {
+    padding: var(--spacing-32) 0;
+  }
+
+  .side-nav .side-nav-cta {
+    margin-top: var(--spacing-48);
+  }
+}
+
+@media (width >= 1600px) {
+  body.has-side-nav main {
+    --page-margin: var(--grid-margin-xl, 84px);
+  }
+}

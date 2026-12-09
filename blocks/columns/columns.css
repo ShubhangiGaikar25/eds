@@ -1,5 +1,6 @@
 .columns {
-  --columns-gap: 0;
+  /* --columns-gap: 0; */
+   --columns-gap: 40px;
 
   display: grid;
   gap: var(--columns-gap);
@@ -77,6 +78,118 @@
       align-items: start;
     }
   }
+}
+
+/* Speaker variant — round photos */
+.columns.speaker > div > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.columns.speaker img {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  margin: 0 auto 1rem;
+}
+
+.columns.speaker h3 {
+  margin-top: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.columns.speaker p {
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+/* Speaker variant: match the SAP VEP "Featured Speakers" layout */
+.columns.speaker {
+  max-width: var(--grid-container-width);
+  margin-inline: auto;
+  row-gap: var(--spacing-48);
+}
+
+.columns.speaker > .row {
+  row-gap: var(--spacing-48);
+}
+
+.columns.speaker img {
+  width: 160px;
+  height: 160px;
+  margin: 0 auto;
+}
+
+.columns.speaker p:has(picture) {
+  margin: 0;
+}
+
+.columns.speaker h3 {
+  margin: var(--spacing-lg) 0 0;
+  font-size: var(--font-size-h4);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.columns.speaker p:not(:has(picture)) {
+  margin: var(--spacing-md) 0 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+/* Location variant: full-width navy band, white text, map right (matches SAP VEP) */
+.columns.location {
+  --columns-gap: var(--spacing-lg);
+
+  padding: var(--spacing-48) max(var(--spacing-md), calc((100% - var(--grid-container-width)) / 2));
+  background-color: var(--udexColorBlue11, #00144a);
+  color: #fff;
+}
+
+.columns.location > .row {
+  align-items: start;
+}
+
+.columns.location h1,
+.columns.location h2 {
+  margin: 0;
+  color: #fff;
+}
+
+.columns.location .col-1 > p {
+  margin: 0;
+  font-size: var(--font-size-h4);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.columns.location .col-1 > :is(h1, h2) + p {
+  margin-top: var(--spacing-20);
+}
+
+.columns.location .col-1 > p:has(a) {
+  margin-top: var(--spacing-40);
+}
+
+.columns.location a.btn {
+  padding: 12px 14px;
+  border: 1px solid var(--udexColorBlue8, #0057d2);
+  border-radius: 8px;
+  background-color: var(--udexColorBlue8, #0057d2);
+  color: #fff;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+
+.columns.location .col-2 img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
 }
 
 @media (width >= 900px) {

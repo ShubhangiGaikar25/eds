@@ -1,0 +1,11 @@
+/* Date picker (UDEX web component). Reserve its height so the page doesn't jump while it loads. */
+.date-picker {
+  max-width: var(--grid-container-width);
+  min-height: 42px;
+  margin: 0 auto;
+}
+
+.date-picker udex-date-picker {
+  display: block;
+  max-width: 400px;
+}
