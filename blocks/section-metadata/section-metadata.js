@@ -1,3 +1,6 @@
+import { getConfig } from '../../scripts/ak.js';
+import { cleanSection, isEventPage } from '../../scripts/utils/governance.js';
+
 /**
  * Converts a CSS color value to RGB values
  * @param {string} color - CSS color value (hex, rgb, rgba, hsl, hsla, or named color)
@@ -88,6 +91,7 @@ async function handleLayout(text, section, type) {
 }
 
 export default async function init(section) {
+  if (isEventPage(window.location.pathname, getConfig().locales)) cleanSection(section);
   const {
     grid,
     gap,
