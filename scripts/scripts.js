@@ -85,23 +85,110 @@ const decorateArea = ({ area = document }) => {
   if (area === document) decorateEventDetail();
 };
 
+// Event and blueprint pages, with optional language folder e.g. /de/events/, /fr/events/
+function isEventPage(pathname = window.location.pathname) {
+  const prefixes = Object.keys(locales).filter(Boolean).join('|');
+  return new RegExp(`^(?:${prefixes})?/(?:events|blueprints)/[^/]+/`).test(pathname);
+}
+
 // Guard: event and blueprint pages can't turn off or swap the header/footer through metadata
 function guardEventPageLayout() {
+  if (!isEventPage()) return;
   const { pathname } = window.location;
-
-  // Match /events/ with optional locale prefix e.g. /de/events/, /fr/events/
-  const prefixes = Object.keys(locales).filter(Boolean).join('|');
-  const eventPath = new RegExp(`^(?:${prefixes})?/(?:events|blueprints)/[^/]+/`);
-  if (!eventPath.test(pathname)) return;
-
   document.querySelectorAll('meta[name="header"], meta[name="footer"]').forEach((meta) => {
+    // eslint-disable-next-line no-console
     console.warn(`[Guard] Ignored "${meta.name}: ${meta.content}" on event page ${pathname}`);
     meta.remove();
   });
 }
 
-// Run guard immediately before EDS processes meta tags
+/*
+ * Approved section settings (Section Metadata) on event and blueprint pages.
+ * DRAFT list, based on what the event pages use today; the designer signs off the
+ * final list (Q-C4). Any other value is ignored, so owners can't pick their own colours
+ * or layouts (e.g. "background: hotpink").
+ */
+const SECTION_SETTINGS = {
+  grid: ['0', '2', '3', '4'],
+  gap: ['xs', 's', 'm', 'l', 'xl', 'xxl'],
+  spacing: ['xs', 's', 'm', 'l', 'xl', 'xxl'],
+  container: ['2', '4', '6'],
+  layout: ['bento'],
+};
+
+// Section backgrounds are names, not colours. Each name is a UDEX colour token.
+const SECTION_BACKGROUNDS = {
+  grey: '--udexColorGrey1',
+  'light-blue': '--udexColorBlue1',
+  navy: '--udexColorBlue11',
+  dark: '--udexColorGrey11',
+};
+
+// Section styles (the "style" row)
+const SECTION_STYLES = ['center', 'container'];
+
+// Background images are allowed only from this site: any of its branch previews or live
+// addresses, and images uploaded to its DA folder. Change these when the site moves to SAP.
+const OWN_IMAGE_SOURCES = [
+  /^https:\/\/[a-z0-9-]+--eds--shubhangigaikar25\.aem\.(page|live)\//i,
+  /^https:\/\/content\.da\.live\/shubhangigaikar25\/eds\//i,
+];
+
+function isOwnImage(value) {
+  const url = value.trim();
+  // Only full image addresses count (a colour name like "hotpink" is not an image)
+  if (!/^https?:\/\//i.test(url)) return false;
+  try {
+    if (new URL(url).origin === window.location.origin) return true;
+  } catch {
+    return false;
+  }
+  return OWN_IMAGE_SOURCES.some((source) => source.test(url));
+}
+
+function guardSectionSettings() {
+  if (!isEventPage()) return;
+  const { pathname } = window.location;
+  const ignore = (setting, value) => {
+    // eslint-disable-next-line no-console
+    console.warn(`[Guard] Ignored section ${setting} "${value}" on event page ${pathname}`);
+  };
+
+  document.querySelectorAll('main > div').forEach((section) => {
+    Object.entries(SECTION_SETTINGS).forEach(([key, allowed]) => {
+      const value = section.dataset[key];
+      if (value === undefined) return;
+      const normalized = value.trim().toLowerCase();
+      if (allowed.includes(normalized)) {
+        section.dataset[key] = normalized;
+      } else {
+        ignore(key, value);
+        delete section.dataset[key];
+      }
+    });
+
+    const { background } = section.dataset;
+    if (background !== undefined) {
+      const token = SECTION_BACKGROUNDS[background.trim().toLowerCase()];
+      if (token) {
+        section.dataset.background = `var(${token})`;
+      } else if (!isOwnImage(background)) {
+        ignore('background', background);
+        delete section.dataset.background;
+      }
+    }
+
+    [...section.classList].forEach((style) => {
+      if (SECTION_STYLES.includes(style)) return;
+      ignore('style', style);
+      section.classList.remove(style);
+    });
+  });
+}
+
+// Run guards immediately, before EDS processes meta tags and section settings
 guardEventPageLayout();
+guardSectionSettings();
 
 export async function loadPage() {
   setConfig({ hostnames, locales, linkBlocks, components, decorateArea });
