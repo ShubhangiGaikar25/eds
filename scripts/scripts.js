@@ -75,6 +75,9 @@ function decorateEventDetail() {
   });
 }
 
+// Set once: in DA live preview loadPage runs again after the template meta is gone
+let rejectedTemplate;
+
 // How to decorate an area before loading it
 const decorateArea = ({ area = document }) => {
   const eagerLoad = (parent, selector) => {
@@ -87,8 +90,9 @@ const decorateArea = ({ area = document }) => {
   eagerLoad(area, 'img');
   if (area !== document) return;
   decorateEventDetail();
-  if (isEventPage(window.location.pathname, locales)) {
-    checkBlocks(document.querySelector('main'), getMetadata('template'));
+  const { pathname } = window.location;
+  if (isEventPage(pathname, locales)) {
+    checkBlocks(document.querySelector('main'), rejectedTemplate ?? getMetadata('template'), pathname);
   }
 };
 
@@ -96,7 +100,7 @@ export async function loadPage() {
   // Event pages: header/footer and template metadata are checked before Author Kit reads them
   if (isEventPage(window.location.pathname, locales)) {
     guardLayoutMeta();
-    guardTemplate();
+    rejectedTemplate = guardTemplate() ?? rejectedTemplate;
   }
   setConfig({ hostnames, locales, linkBlocks, components, decorateArea });
   await loadArea();

@@ -55,6 +55,9 @@ export const NO_TEMPLATE_BLOCKS = {
   hero: ['center'], card: [], accordion: [], 'date-picker': [],
 };
 
+// An event's own header page (<event>/header): only the Header and Side Nav tables
+export const HEADER_PAGE_BLOCKS = { header: [], 'side-nav': [] };
+
 // eslint-disable-next-line no-console
 const warn = (msg) => console.warn(`[Guard] Ignored ${msg} on event page ${window.location.pathname}`);
 
@@ -74,11 +77,13 @@ export function guardLayoutMeta(doc = document) {
   }));
 }
 
+// Returns the rejected template name, so the page's blocks can be left alone
 export function guardTemplate(doc = document) {
   const meta = doc.head.querySelector('meta[name="template"]');
-  if (!meta || TEMPLATES[templateName(meta.content)]) return;
+  if (!meta || TEMPLATES[templateName(meta.content)]) return undefined;
   warn(`template "${meta.content}"`);
   meta.remove();
+  return meta.content;
 }
 
 function isOwnImage(value) {
@@ -125,10 +130,14 @@ export function cleanSection(section) {
   });
 }
 
-// Page body only: blocks not allowed for the template are removed, unknown variants dropped
-export function checkBlocks(main, template) {
+// Page body only: blocks not allowed for the page are removed, unknown variants dropped.
+// An unknown template leaves the page as authored (guardTemplate already warned).
+export function checkBlocks(main, template, pathname) {
   if (!main) return;
-  const allowed = (template && TEMPLATES[templateName(template)]) || NO_TEMPLATE_BLOCKS;
+  let allowed = NO_TEMPLATE_BLOCKS;
+  if (pathname.endsWith('/header')) allowed = HEADER_PAGE_BLOCKS;
+  else if (template) allowed = TEMPLATES[templateName(template)];
+  if (!allowed) return;
   main.querySelectorAll(':scope > div > div[class]').forEach((block) => {
     const [name, ...variants] = block.classList;
     const variantsAllowed = allowed[name];
