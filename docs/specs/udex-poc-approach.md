@@ -73,10 +73,11 @@
 | CSP reduced to `'self'` | Done |
 | UDEX-aligned template page (`templates/udex-page-template`) | Done |
 | Block fixes (block name must match folder name) | Done |
-| Header/footer guard (any value, locale prefixes) | Done, needs the change in 7.1 |
+| Header/footer guard (any value, locale prefixes) | Done 2026-12-15: configured locales only, `/drafts/events/` excluded (7.1) |
 | Weekly UDEX version check that opens a PR with a token diff | Done, needs the changes in section 8 |
-| Section colour and layout limits on event pages | **Not started** (biggest governance gap) |
-| Block/variant allowlist per template | Not started (needs agreed templates) |
+| Section colour and layout limits on event pages | **Done** 2026-12-16 with draft lists; designer sign-off open (Q-C4). See 7.2 and [ADR 0006](../adr/0006-enforce-event-page-governance-in-code.md) |
+| Block/variant allowlist per template | **Done as a draft** 2026-12-16, from what the event pages use today; templates still to be agreed (Q-C1). See 7.3 |
+| DA Library options generated from the same lists (`npm run governance:export`) | Done in the repo; upload to DA, and checks of swatch and free-text behaviour in the DA Library, still open |
 | DA permissions sheet in the org config | Not started (needs groups) |
 | Layer 2 blocks styled as UDEX | Not started |
 | Layer 3 UDEX web components | **Smoke test passed** (2026-11-30): UDEX date picker built, served from the site and working on `/events/test-event/`, including in Experience Workspace. See 3.3. **Masthead header** built and working on the preview (6.6) |
@@ -88,8 +89,9 @@
 1. The full token file (1,197 tokens) and the font stylesheet load in `head.html` and block the first paint.
 2. The weekly workflow commits and pushes to the checked-out branch, which is `main` on scheduled runs. That skips human review.
 3. The token diff compares names only, so value changes (for example, the brand blue) are missed.
-4. The guard regex `^\/([\w-]+\/)?events\//` treats any first folder as a locale (`/drafts/events/` matches).
-5. Section metadata accepts any colour or layout (`background: hotpink` works).
+4. ~~The guard regex `^\/([\w-]+\/)?events\//` treats any first folder as a locale (`/drafts/events/` matches).~~ Fixed 2026-12-15: only configured locales count.
+5. ~~Section metadata accepts any colour or layout (`background: hotpink` works).~~ Fixed 2026-12-16 on event pages (7.2).
+6. Navy and dark section backgrounds fail contrast on event pages (measured 2026-12-15, WCAG AA): links 2.75 / 2.83 : 1, primary button text 1.67 : 1, primary button against the section 1.39 / 1.43 : 1. Text (17.5 / 18.0) and the secondary button (5.1) pass. To fix in Phase D: link and button styles in dark sections, using UDEX tokens.
 
 ---
 
@@ -402,23 +404,7 @@ Rule: content → Layer 2, interactive → Layer 3, and the first section never 
 
 ### 7.1 Header/footer guard
 
-Remove `header`/`footer` metadata **whatever its value** on event paths, using the locales from Author Kit's config instead of "any first folder":
-
-```js
-const LOCKED_META = ['header', 'footer'];
-
-function guardEventPageLayout(locales) {
-  const prefixes = Object.keys(locales).filter(Boolean).join('|');
-  const eventPath = new RegExp(`^(?:${prefixes})?/events/`);
-  if (!eventPath.test(window.location.pathname)) return;
-  LOCKED_META.forEach((name) => {
-    document.querySelectorAll(`meta[name="${name}"]`).forEach((m) => {
-      console.warn(`[Guard] Ignored "${name}: ${m.content}" on event page`);
-      m.remove();
-    });
-  });
-}
-```
+✅ Done. `guardLayoutMeta()` in `scripts/utils/governance.js` removes `header`/`footer` metadata **whatever its value** on event and blueprint paths (`isEventPage()`: `/events/<event>/…` and `/blueprints/<event>/…`, with a locale prefix only if it is configured in `scripts.js`). It runs in `loadPage()`, before Author Kit reads the metadata. Every rule in section 7 logs what it ignores with `console.warn` only; nothing is shown on the page (author feedback comes with the report panel). Why it is built this way: [ADR 0006](../adr/0006-enforce-event-page-governance-in-code.md).
 
 `event-name` / `event-url` are not used. The header has the same structure on every event page (SAP logo, jump links, Register now) and page metadata cannot change it. Its logo and Register now link come from the `header` page in the event's folder; who may edit that page is part of Q-E1.
 
@@ -426,9 +412,36 @@ function guardEventPageLayout(locales) {
 
 On event pages, accept only an approved list of UDEX colour tokens and layouts in section metadata, and ignore everything else (`background: hotpink`, custom grids, gaps, spacing). The list comes from the designer (Q-C2, Q-C4).
 
+✅ Done with **draft** lists, based on what the event pages use today (`cleanSection()`, called from `section-metadata.js`, so fragments are covered too):
+
+| Setting | Allowed |
+|---|---|
+| `background` | `grey`, `light-blue`, `navy`, `dark` (mapped to `--udexColorGrey1`, `--udexColorBlue1`, `--udexColorBlue11`, `--udexColorGrey11`), or an image from this site |
+| `style` | `center`, `container` |
+| `grid` | `0`, `2`, `3`, `4` |
+| `gap`, `spacing` | `xs`, `s`, `m`, `l`, `xl`, `xxl` |
+| `container` | `2`, `4`, `6` |
+| `layout` | `bento` |
+
+Colour values and `color-token-*` are rejected on event pages. Other section keys (`id`, `nav-label`) are left alone: the event header builds its jump links from them.
+
 ### 7.3 Blocks and variants per template
 
 Allowlist of blocks and variants per template, enforced in code and in publish checks, once templates are agreed (Q-C1). The DA Library lists only approved blocks; the `library` folder is admin-only.
+
+✅ Done as a **draft** (`checkBlocks()`, page body only), based on what each template's pages use today:
+
+| Page | Blocks (variants) |
+|---|---|
+| `event-detail` | table (details) |
+| `hr-connect` | hero, accordion (agenda), columns (speaker, location), sponsors, registration |
+| `mid-size` | hero, accordion (agenda), columns (speaker), registration |
+| `sap-now` | hero, columns (speaker), table, sponsors, date-picker |
+| No template (e.g. the test event) | hero (center), card, accordion, date-picker |
+| The event's `header` page | header, side-nav |
+| Unknown template (e.g. a typo) | Any block and variant an approved template allows; the template is removed with a warning |
+
+The `template` value itself must be one of the four templates. The **DA Library options** (section settings and template) are generated from the same lists with `npm run governance:export` (`tools/governance/library-options.csv` for an admin to paste in); a test fails when they drift. Restricting the Library's *block list* per template is still open.
 
 ### 7.4 DA permissions (org config `permissions` sheet)
 
@@ -485,11 +498,11 @@ Upgrade when the design changes, for security fixes, and periodically to stay in
 | 0 | **Smoke test:** bundle one component (DatePicker), render it on a test event page with `sap_glow` and German | — | It renders and works; go/no-go for Layer 3 | ✅ **Done 2026-11-30: go** (3.3) |
 | 1 | Set up `tools/udex/` (package.json, lockfile, `.npmrc`, split rollup build, README) and add it to `.hlxignore` | Step 0 | `npm run build` writes `scripts/vendor/udex/v2.64.0/` | ✅ Done (public npm; `.npmrc` for Artifactory still open, Q-A5) |
 | 2 | Move token and font loading: first-screen tokens in `styles.css`, full file after first paint, font via `fonts.css` | — | Nothing UDEX-related blocks the first paint |
-| 3 | Fix the header/footer guard to use the configured locales | — | `/de/events/...` blocked; `/drafts/events/...` not treated as an event page |
+| 3 | Fix the header/footer guard to use the configured locales | — | `/de/events/...` blocked; `/drafts/events/...` not treated as an event page | ✅ Done 2026-12-15 (`c21d4b6`, moved to `governance.js` in `2110235`) |
 | 4 | Masthead header block (Layer 3): SAP logo, jump links, Register now; no event name (6.6) | Step 1 | Masthead works at every screen size; no layout jump | ✅ Done 2026-11-30 on the preview; Experience Workspace check open (B4) |
 | 5 | Layer 2 blocks: hero, columns, card (speakers), accordion (agenda) styled as UDEX | Step 2 | SAP webinar page rebuilt with no UDEX JavaScript in the first section |
 | 6 | Video block: poster + MediaPlayer on click | Step 1 | Plays on the test page; no cost until clicked |
-| 7 | Section colour/layout guard on event pages | Draft list from designer | `background: hotpink` and unapproved grids are ignored |
+| 7 | Section colour/layout guard on event pages | Draft list from designer | `background: hotpink` and unapproved grids are ignored | ✅ Done 2026-12-16 with draft lists, plus templates and blocks per template (7.2, 7.3; `2110235`, `f9a78d6`, `b3f27b1`). Designer sign-off open (Q-C4) |
 | 8 | Fix the weekly job (section 8) | Q-A5 | A simulated version bump produces a correct PR, no push to `main` |
 | 9 | DA permissions sheet | Q-E1 | Owner can edit `/events/**`, not `/fragments/**` or `/library/**` |
 | 10 | Measure: page speed with/without Layer 3; EW in-place editing with UDEX components | Steps 4–6 | Results documented; Layer 2/3 split confirmed | Partly: EW editing ✅ for the date picker (3.3); page speed still to measure |
@@ -532,7 +545,7 @@ Unless the client says otherwise:
 | B7 | Templates not agreed (Q-C1) | Business | No | Use the webinar page as the stand-in landing template |
 | B8 | SAP service endpoints for the masthead (Q-H3) | Integration | For step 4 data only | Static nav first; services later |
 | B9 | DA groups not defined (Q-E1) | Access | For step 9 | Test with named users |
-| B10 | Personal repo and DA org must move to SAP | Platform | No | Keep a list of every place the account name appears (library URLs, preview URLs, CI) |
+| B10 | Personal repo and DA org must move to SAP | Platform | No | Keep a list of every place the account name appears (library URLs, preview URLs, CI). In code: `OWN_IMAGE_SOURCES` in `scripts/utils/governance.js` (allowed background image addresses) and `hostnames` in `scripts/scripts.js` (still Author Kit's `authorkit.dev`) |
 
 ---
 
@@ -647,7 +660,7 @@ Migration of existing events.sap.com pages and redirects; past-event archive; an
 6. The "UDEX Design Tokens Docs" link is the UDEX docs site (hosted on a test address). Keep it as the main reference, but rename it "UDEX documentation" and note that its official status is being confirmed (Q-B6).
 7. Track `@sapudex/web-components` as well as the token package.
 8. Remove the unused Montserrat font setup.
-9. Add: section colour/layout guard, block-to-UDEX mapping table, the three flows, and "the first section never waits for a web component".
+9. Add: section colour/layout guard, block-to-UDEX mapping table, the three flows, and "the first section never waits for a web component". The guard is built (7.2, 7.3; [ADR 0006](../adr/0006-enforce-event-page-governance-in-code.md)); the 004 document still needs to describe it.
 
 ---
 
