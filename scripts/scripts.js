@@ -75,7 +75,7 @@ function decorateEventDetail() {
   });
 }
 
-// Set once: in DA live preview loadPage runs again after the template meta is gone
+// Kept across loadPage re-runs: in DA live preview the template meta is already gone
 let rejectedTemplate;
 
 // How to decorate an area before loading it

@@ -58,6 +58,15 @@ export const NO_TEMPLATE_BLOCKS = {
 // An event's own header page (<event>/header): only the Header and Side Nav tables
 export const HEADER_PAGE_BLOCKS = { header: [], 'side-nav': [] };
 
+// Unknown template (e.g. a typo): every block and variant any template allows
+export const ANY_TEMPLATE_BLOCKS = [NO_TEMPLATE_BLOCKS, ...Object.values(TEMPLATES)]
+  .reduce((all, blocks) => {
+    Object.entries(blocks).forEach(([name, variants]) => {
+      all[name] = [...new Set([...(all[name] ?? []), ...variants])];
+    });
+    return all;
+  }, {});
+
 // eslint-disable-next-line no-console
 const warn = (msg) => console.warn(`[Guard] Ignored ${msg} on event page ${window.location.pathname}`);
 
@@ -77,7 +86,7 @@ export function guardLayoutMeta(doc = document) {
   }));
 }
 
-// Returns the rejected template name, so the page's blocks can be left alone
+// Returns the rejected template name, so checkBlocks can use ANY_TEMPLATE_BLOCKS for the page
 export function guardTemplate(doc = document) {
   const meta = doc.head.querySelector('meta[name="template"]');
   if (!meta || TEMPLATES[templateName(meta.content)]) return undefined;
@@ -131,13 +140,12 @@ export function cleanSection(section) {
 }
 
 // Page body only: blocks not allowed for the page are removed, unknown variants dropped.
-// An unknown template leaves the page as authored (guardTemplate already warned).
-export function checkBlocks(main, template, pathname) {
+// An unknown template gets ANY_TEMPLATE_BLOCKS, so a typo doesn't wipe the page.
+export function checkBlocks(main, template, pathname = window.location.pathname) {
   if (!main) return;
   let allowed = NO_TEMPLATE_BLOCKS;
   if (pathname.endsWith('/header')) allowed = HEADER_PAGE_BLOCKS;
-  else if (template) allowed = TEMPLATES[templateName(template)];
-  if (!allowed) return;
+  else if (template) allowed = TEMPLATES[templateName(template)] ?? ANY_TEMPLATE_BLOCKS;
   main.querySelectorAll(':scope > div > div[class]').forEach((block) => {
     const [name, ...variants] = block.classList;
     const variantsAllowed = allowed[name];

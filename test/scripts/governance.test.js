@@ -64,11 +64,17 @@ describe('governance', () => {
   });
 
   describe('checkBlocks on event pages', () => {
-    it('leaves the page as authored when the template is unknown', () => {
-      const main = page('rating', 'card huge');
+    it('allows any approved template\'s blocks when the template is unknown', () => {
+      const main = page('rating', 'card huge', 'columns location', 'registration', 'table details');
       checkBlocks(main, 'wild', '/events/test-event/');
-      expect(classes(main)).to.deep.equal(['rating', 'card huge']);
-      expect(warn.called).to.be.false;
+      expect(classes(main)).to.deep.equal(['card', 'columns location', 'registration', 'table details']);
+      expect(warn.calledTwice).to.be.true;
+    });
+
+    it('uses the page path when none is passed', () => {
+      const main = page('rating', 'card');
+      checkBlocks(main);
+      expect(classes(main)).to.deep.equal(['card']);
     });
 
     it('uses the no-template list when there is no template', () => {
