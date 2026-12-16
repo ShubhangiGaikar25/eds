@@ -14,6 +14,8 @@ Decisions that shaped this project, and why. Numbered, immutable, newest last.
   file answers to the same `#icon`, and what the shadow boundary costs.
 - [0005. Version the engine, not the repository](0005-version-the-engine-not-the-repository.md) —
   what the number in `package.json` tracks, and why one line of `ak.js` outweighs the rest.
+- [0006. Enforce event page governance in code](0006-enforce-event-page-governance-in-code.md) —
+  why event page rules live in `governance.js`, are ignored with a warning, and feed the DA Library.
 
 Start with 0000. It is numbered zero because it is prologue: the decision to have this project at
 all, rather than a decision made within it.
