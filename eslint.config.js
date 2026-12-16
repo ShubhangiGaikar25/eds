@@ -78,6 +78,11 @@ export default defineConfig([
     },
   },
   {
+    files: ['tools/governance/**/*.mjs'],
+    languageOptions: { globals: { ...globals.node } },
+    rules: { 'no-console': 'off' },
+  },
+  {
     files: ['.agents/skills/**/*.js'],
     languageOptions: { globals: { ...globals.node } },
     rules: { 'no-console': 'off' },

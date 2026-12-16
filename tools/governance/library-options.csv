@@ -1,0 +1,9 @@
+key,blocks,values,type,label
+background,section-metadata,grey|light-blue|navy|dark,single,Background
+style,section-metadata,center|container,multi,Style
+grid,section-metadata,0|2|3|4,single,Grid
+gap,section-metadata,xs|s|m|l|xl|xxl,single,Gap
+spacing,section-metadata,xs|s|m|l|xl|xxl,single,Spacing
+container,section-metadata,2|4|6,single,Container
+layout,section-metadata,bento,single,Layout
+template,metadata,event-detail|hr-connect|mid-size|sap-now,single,Template

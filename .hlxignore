@@ -6,3 +6,4 @@ package-lock.json
 test/
 workers/
 tools/udex/
+tools/governance/

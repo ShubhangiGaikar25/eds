@@ -1,0 +1,64 @@
+{
+  "total": 8,
+  "offset": 0,
+  "limit": 8,
+  "data": [
+    {
+      "key": "background",
+      "blocks": "section-metadata",
+      "values": "grey|light-blue|navy|dark",
+      "type": "single",
+      "label": "Background"
+    },
+    {
+      "key": "style",
+      "blocks": "section-metadata",
+      "values": "center|container",
+      "type": "multi",
+      "label": "Style"
+    },
+    {
+      "key": "grid",
+      "blocks": "section-metadata",
+      "values": "0|2|3|4",
+      "type": "single",
+      "label": "Grid"
+    },
+    {
+      "key": "gap",
+      "blocks": "section-metadata",
+      "values": "xs|s|m|l|xl|xxl",
+      "type": "single",
+      "label": "Gap"
+    },
+    {
+      "key": "spacing",
+      "blocks": "section-metadata",
+      "values": "xs|s|m|l|xl|xxl",
+      "type": "single",
+      "label": "Spacing"
+    },
+    {
+      "key": "container",
+      "blocks": "section-metadata",
+      "values": "2|4|6",
+      "type": "single",
+      "label": "Container"
+    },
+    {
+      "key": "layout",
+      "blocks": "section-metadata",
+      "values": "bento",
+      "type": "single",
+      "label": "Layout"
+    },
+    {
+      "key": "template",
+      "blocks": "metadata",
+      "values": "event-detail|hr-connect|mid-size|sap-now",
+      "type": "single",
+      "label": "Template"
+    }
+  ],
+  ":type": "sheet"
+}
